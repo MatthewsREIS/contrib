@@ -12,7 +12,6 @@ in the LICENSE file in the root directory of this source tree.
 {{ template "import" $ }}
 
 {{ $gqlNodes := filterNodes $.Nodes (skipMode "type") }}
-{{ $idType := gqlIDType $gqlNodes $.IDType }}
 
 import (
 	"encoding/json"
@@ -23,8 +22,15 @@ import (
 	{{- range $n := $gqlNodes }}
 		"{{ $.Config.Package }}/{{ $n.Package }}"
 	{{- end }}
-	{{- with $package := $idType.PkgPath }}
-		"{{ $package }}"
+	{{- $idPkgs := dict }}
+	{{- range $n := $gqlNodes }}
+		{{- with $path := $n.ID.Type.PkgPath }}
+			{{- if not (hasKey $idPkgs $path) }}
+				{{- $idPkgs = set $idPkgs $path true }}
+				{{- $name := $n.ID.Type.PkgName }}
+	{{ if ne $name (base $path) }}{{ $name }} {{ end }}"{{ $path }}"
+			{{- end }}
+		{{- end }}
 	{{- end }}
 )
 
