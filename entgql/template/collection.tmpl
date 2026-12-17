@@ -12,6 +12,7 @@ in the LICENSE file in the root directory of this source tree.
 {{ template "import" $ }}
 
 {{ $gqlNodes := filterNodes $.Nodes (skipMode "type") }}
+{{ $idType := gqlIDType $gqlNodes $.IDType }}
 
 import (
 	"encoding/json"
@@ -21,6 +22,9 @@ import (
 	"github.com/99designs/gqlgen/graphql"
 	{{- range $n := $gqlNodes }}
 		"{{ $.Config.Package }}/{{ $n.Package }}"
+	{{- end }}
+	{{- with $package := $idType.PkgPath }}
+		"{{ $package }}"
 	{{- end }}
 )
 

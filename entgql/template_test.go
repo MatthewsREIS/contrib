@@ -20,6 +20,7 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+	"text/template"
 
 	"entgo.io/ent/entc"
 	"entgo.io/ent/entc/gen"
@@ -2192,4 +2193,29 @@ func TestInputGQLNames(t *testing.T) {
 	u := &gen.Edge{Name: "owner", Unique: true}
 	require.Equal(t, "ownerID", edgeInputGQLName(u, true))
 	require.Equal(t, "ownerID", edgeInputGQLName(u, false))
+}
+
+// The collection and pagination templates render the node ID type; they import
+// its package themselves, as node.tmpl does, so ent's formatter never has to
+// fall back to goimports' module-wide package resolution for them.
+func TestCollectionAndPaginationImportIDPackage(t *testing.T) {
+	s, err := gen.NewStorage("sql")
+	require.NoError(t, err)
+	graph, err := entc.LoadGraph("./internal/todouuid/ent/schema", &gen.Config{Storage: s})
+	require.NoError(t, err)
+	for name, tmpl := range map[string]*gen.Template{
+		"gql_collection": CollectionTemplate,
+		"gql_pagination": PaginationTemplate,
+	} {
+		t.Run(name, func(t *testing.T) {
+			own, err := tmpl.Template.Clone()
+			require.NoError(t, err)
+			own.Funcs(template.FuncMap{"hasTemplate": func(name string) bool { return name == "gql_collection" }})
+			_, err = own.Parse(`{{ define "header" }}{{ end }}{{ define "import" }}{{ end }}`)
+			require.NoError(t, err)
+			var buf bytes.Buffer
+			require.NoError(t, own.ExecuteTemplate(&buf, name, graph))
+			require.Contains(t, buf.String(), `"github.com/google/uuid"`)
+		})
+	}
 }
