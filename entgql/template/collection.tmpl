@@ -24,8 +24,9 @@ import (
 	{{- end }}
 	{{- $idPkgs := dict }}
 	{{- range $n := $gqlNodes }}
-		{{- with $path := $n.ID.Type.PkgPath }}
-			{{- if not (hasKey $idPkgs $path) }}
+		{{- range $fc := fieldCollections (filterEdges $n.Edges (skipMode "type")) }}
+			{{- $path := $n.ID.Type.PkgPath }}
+			{{- if and $path (isRelayConn $fc.Edge) (not (hasKey $idPkgs $path)) }}
 				{{- $idPkgs = set $idPkgs $path true }}
 				{{- $name := $n.ID.Type.PkgName }}
 	{{ if ne $name (base $path) }}{{ $name }} {{ end }}"{{ $path }}"

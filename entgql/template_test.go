@@ -2239,11 +2239,27 @@ func TestCollectionAndPaginationImportIDPackage(t *testing.T) {
 			require.Contains(t, render(t, tmpl, name, graph), `IDs "example.com/types"`)
 		})
 	}
+	node := func(t *testing.T, graph *gen.Graph, name string) *gen.Type {
+		for _, n := range graph.Nodes {
+			if n.Name == name {
+				return n
+			}
+		}
+		t.Fatalf("node %s not found", name)
+		return nil
+	}
 	t.Run("gql_collection/mixed", func(t *testing.T) {
 		graph := load(t)
-		graph.Nodes[0].ID.Type = withIDType(graph.Nodes[0].ID.Type, "other.ID", "example.com/other", "other")
+		category := node(t, graph, "Category")
+		category.ID.Type = withIDType(category.ID.Type, "other.ID", "example.com/other", "other")
 		out := render(t, CollectionTemplate, "gql_collection", graph)
 		require.Contains(t, out, `"example.com/other"`)
 		require.Equal(t, 1, strings.Count(out, `"github.com/google/uuid"`))
+	})
+	t.Run("gql_collection/unrendered", func(t *testing.T) {
+		graph := load(t)
+		product := node(t, graph, "BillProduct")
+		product.ID.Type = withIDType(product.ID.Type, "graphql.ID", "example.com/graphql", "graphql")
+		require.NotContains(t, render(t, CollectionTemplate, "gql_collection", graph), `"example.com/graphql"`)
 	})
 }
