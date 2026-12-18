@@ -42,6 +42,10 @@ import (
 	"github.com/99designs/gqlgen/graphql/errcode"
 	"github.com/vektah/gqlparser/v2/gqlerror"
 	"github.com/vmihailenco/msgpack/v5"
+	{{- with $idType.PkgPath }}
+		{{- $name := $idType.PkgName }}
+	{{ if ne $name (base .) }}{{ $name }} {{ end }}"{{ . }}"
+	{{- end }}
 )
 
 // Common entgql types.

@@ -20,6 +20,7 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+	"text/template"
 
 	"entgo.io/ent/entc"
 	"entgo.io/ent/entc/gen"
@@ -2192,4 +2193,73 @@ func TestInputGQLNames(t *testing.T) {
 	u := &gen.Edge{Name: "owner", Unique: true}
 	require.Equal(t, "ownerID", edgeInputGQLName(u, true))
 	require.Equal(t, "ownerID", edgeInputGQLName(u, false))
+}
+
+// The collection and pagination templates render the node ID type; they import
+// its package themselves, as node.tmpl does, so ent's formatter never has to
+// fall back to goimports' module-wide package resolution for them.
+func TestCollectionAndPaginationImportIDPackage(t *testing.T) {
+	render := func(t *testing.T, tmpl *gen.Template, name string, graph *gen.Graph) string {
+		own, err := tmpl.Template.Clone()
+		require.NoError(t, err)
+		own.Funcs(template.FuncMap{"hasTemplate": func(name string) bool { return name == "gql_collection" }})
+		_, err = own.Parse(`{{ define "header" }}{{ end }}{{ define "import" }}{{ end }}`)
+		require.NoError(t, err)
+		var buf bytes.Buffer
+		require.NoError(t, own.ExecuteTemplate(&buf, name, graph))
+		return buf.String()
+	}
+	load := func(t *testing.T) *gen.Graph {
+		s, err := gen.NewStorage("sql")
+		require.NoError(t, err)
+		graph, err := entc.LoadGraph("./internal/todouuid/ent/schema", &gen.Config{Storage: s})
+		require.NoError(t, err)
+		return graph
+	}
+	withIDType := func(base *field.TypeInfo, ident, pkgPath, pkgName string) *field.TypeInfo {
+		idType := *base
+		idType.Ident, idType.PkgPath, idType.PkgName = ident, pkgPath, pkgName
+		return &idType
+	}
+	templates := map[string]*gen.Template{
+		"gql_collection": CollectionTemplate,
+		"gql_pagination": PaginationTemplate,
+	}
+	for name, tmpl := range templates {
+		t.Run(name, func(t *testing.T) {
+			require.Contains(t, render(t, tmpl, name, load(t)), `"github.com/google/uuid"`)
+		})
+		t.Run(name+"/aliased", func(t *testing.T) {
+			graph := load(t)
+			idType := withIDType(graph.Nodes[0].ID.Type, "IDs.ID", "example.com/types", "IDs")
+			for _, n := range graph.Nodes {
+				n.ID.Type = idType
+			}
+			graph.IDType = idType
+			require.Contains(t, render(t, tmpl, name, graph), `IDs "example.com/types"`)
+		})
+	}
+	node := func(t *testing.T, graph *gen.Graph, name string) *gen.Type {
+		for _, n := range graph.Nodes {
+			if n.Name == name {
+				return n
+			}
+		}
+		t.Fatalf("node %s not found", name)
+		return nil
+	}
+	t.Run("gql_collection/mixed", func(t *testing.T) {
+		graph := load(t)
+		category := node(t, graph, "Category")
+		category.ID.Type = withIDType(category.ID.Type, "other.ID", "example.com/other", "other")
+		out := render(t, CollectionTemplate, "gql_collection", graph)
+		require.Contains(t, out, `"example.com/other"`)
+		require.Equal(t, 1, strings.Count(out, `"github.com/google/uuid"`))
+	})
+	t.Run("gql_collection/unrendered", func(t *testing.T) {
+		graph := load(t)
+		product := node(t, graph, "BillProduct")
+		product.ID.Type = withIDType(product.ID.Type, "graphql.ID", "example.com/graphql", "graphql")
+		require.NotContains(t, render(t, CollectionTemplate, "gql_collection", graph), `"example.com/graphql"`)
+	})
 }
