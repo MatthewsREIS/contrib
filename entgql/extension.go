@@ -1360,7 +1360,7 @@ func (e *Extension) processImports(path string, src []byte) ([]byte, error) {
 	if e.importsDir != "" {
 		resolvePath = filepath.Join(e.importsDir, filepath.Base(path))
 	}
-	return formatSource(resolvePath, src, e.packageNames(path))
+	return gen.FormatSource(resolvePath, src, e.packageNames(path))
 }
 
 type dirNames struct {
@@ -1390,7 +1390,7 @@ func (e *Extension) packageNames(path string) map[string]map[string]bool {
 			if err != nil {
 				continue
 			}
-			pkg, found := packageLevelNames(file, src)
+			pkg, found := gen.PackageLevelNames(file, src)
 			if pkg == "" {
 				continue
 			}
