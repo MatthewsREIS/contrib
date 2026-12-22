@@ -5,6 +5,7 @@
 package entgql
 
 import (
+	"os"
 	"path/filepath"
 	"testing"
 
@@ -13,8 +14,30 @@ import (
 )
 
 func TestProcessImportsReportsGoimportsFallback(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "p.go")
-	_, err := (&Extension{}).processImports(path, []byte("package p\n\nvar _ = fmt.Sprint()\n"))
-	require.NoError(t, err)
-	require.Contains(t, gen.GoimportsFallbacks(), path+": no import for fmt")
+	target, staging := t.TempDir(), t.TempDir()
+	e := &Extension{importsDir: target, splitTmpDir: staging}
+	src := []byte("package p\n\nvar _ = fmt.Sprint()\n")
+	for path, want := range map[string]string{
+		filepath.Join(staging, "p.go"):            filepath.Join(target, "p.go"),
+		filepath.Join(target, "gqledges", "p.go"): filepath.Join(target, "gqledges", "p.go"),
+	} {
+		_, err := e.processImports(path, src)
+		require.NoError(t, err)
+		require.Contains(t, gen.GoimportsFallbacks(), want+": no import for fmt")
+	}
+}
+
+func TestPackageNamesReadsPromotedDirectory(t *testing.T) {
+	target := t.TempDir()
+	write := func(name, src string) {
+		require.NoError(t, os.WriteFile(filepath.Join(target, name), []byte(src), 0644))
+	}
+	write("todo.go", "package todo\n\nvar Field struct{ ID int }\n")
+	write("todo_test.go", "package todo_test\n\nvar time = 1\n")
+	write("notes.txt", "Field")
+	staging := t.TempDir()
+	e := &Extension{importsDir: target, splitTmpDir: staging}
+	require.Equal(t, map[string]map[string]bool{"todo": {"Field": true}}, e.packageNames(filepath.Join(staging, "gql_pagination.go")))
+	write("later.go", "package todo\n\nvar Edge int\n")
+	require.False(t, e.packageNames(filepath.Join(target, "x.go"))["todo"]["Edge"], "a directory is read once")
 }
