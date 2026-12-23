@@ -16,6 +16,8 @@ package {{ $node.Package }}
 {{ $gqlNodes := filterNodes $.Nodes (skipMode "type") }}
 {{ $idType := gqlIDType $gqlNodes $.IDType }}
 {{ $orderFields := orderFields $node }}
+{{- $twoHop := false }}
+{{- range $orderFields }}{{ if .IsTwoHopEdgeFieldTerm }}{{ $twoHop = true }}{{ end }}{{ end }}
 
 {{ $names := nodePaginationNames $node -}}
 {{ $name := $names.Node -}}
@@ -25,6 +27,9 @@ import (
 	"entgo.io/contrib/entgql"
 	"entgo.io/contrib/entgql/gqlpage"
 	"entgo.io/ent/dialect/sql"
+	{{- if $twoHop }}
+	"entgo.io/ent/dialect/sql/sqlgraph"
+	{{- end }}
 	"github.com/99designs/gqlgen/graphql"
 	{{- with $idType.PkgPath }}
 		{{- $name := $idType.PkgName }}
@@ -80,6 +85,27 @@ type (
 				{{- else }}
 		{{ $var }} = gqlpage.Column[{{ $name }}, {{ $idType }}]("{{ $f.GQL }}", {{ $f.Field.Constant }}, "{{ $f.Field.StructField }}", Field.{{ $f.Field.StructField }}.Order)
 				{{- end }}
+			{{- else if $f.IsTwoHopEdgeFieldTerm }}
+		{{ $var }} = gqlpage.Computed[{{ $name }}, {{ $idType }}]("{{ $f.GQL }}", {{ $f.VarField }}, {{ $f.VarField }}, func(opts ...sql.OrderTermOption) func(*sql.Selector) {
+			// The second hop is a correlated lookup selected inside the first hop's join, so the cursor
+			// predicate sees a joined column; raw string literals avoid cross-entity import cycles.
+			return func(s *sql.Selector) {
+				Edge.{{ $f.Edge.StructField }}.OrderBy(&sql.OrderExprTerm{
+					OrderTermOptions: *sql.NewOrderTermOptions(append(opts, sql.OrderSelectAs({{ $f.VarField }}))...),
+					Expr: func(neighbor *sql.Selector) sql.Querier {
+						target := sql.Table({{ quote $f.Type.Table }})
+						value := sql.Dialect(s.Dialect()).Select(target.C({{ quote $f.Field.StorageKey }})).
+							From(target).
+							Where(sql.ColumnsEQ(target.C({{ quote $f.Type.ID.StorageKey }}), neighbor.C({{ quote $f.Through.Rel.Column }})))
+						if scope := sqlgraph.NeighborScope(s.Context(), {{ quote $f.Type.Table }}); scope != nil {
+							value.WithContext(s.Context())
+							scope(value)
+						}
+						return value
+					},
+				})(s)
+			}
+		})
 			{{- else if $f.IsNonUniqueEdgeFieldTerm }}
 		{{ $var }} = gqlpage.Computed[{{ $name }}, {{ $idType }}]("{{ $f.GQL }}", {{ $f.VarField }}, {{ $f.VarField }}, func(opts ...sql.OrderTermOption) func(*sql.Selector) {
 			// For non-unique edges, create a custom ordering function.

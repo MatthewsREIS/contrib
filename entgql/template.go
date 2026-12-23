@@ -692,6 +692,9 @@ type OrderTerm struct {
 	// raw column name in ORDER BY and cursor predicate emission. Only valid
 	// for IsFieldTerm orderings.
 	Expression string
+	// Through, when set, is a unique edge on Edge's type whose own target
+	// owns Field: the term orders by a value two edges away.
+	Through *gen.Edge
 }
 
 // HasExpression reports whether the term carries a SQL expression override
@@ -720,9 +723,16 @@ func (o *OrderTerm) IsNonUniqueEdgeFieldTerm() bool {
 	return o.Field != nil && o.Edge != nil && !o.Edge.Unique
 }
 
+// IsTwoHopEdgeFieldTerm returns true if the order term orders by a field two unique edges away.
+func (o *OrderTerm) IsTwoHopEdgeFieldTerm() bool {
+	return o.Field != nil && o.Edge != nil && o.Through != nil
+}
+
 // VarName returns the name of the variable holding the order term.
 func (o *OrderTerm) VarName() (string, error) {
 	switch prefix := paginationNames(o.Owner.Name).OrderField; {
+	case o.IsTwoHopEdgeFieldTerm():
+		return prefix + o.Edge.StructField() + o.Through.StructField() + o.Field.StructField(), nil
 	case o.IsFieldTerm():
 		return prefix + o.Field.StructField(), nil
 	case o.IsEdgeFieldTerm() && o.Edge.Unique:
@@ -739,6 +749,8 @@ func (o *OrderTerm) VarName() (string, error) {
 // VarField returns the field name inside the variable holding the order term.
 func (o *OrderTerm) VarField() (string, error) {
 	switch {
+	case o.IsTwoHopEdgeFieldTerm():
+		return strconv.Quote(strings.ToLower(o.GQL)), nil
 	case o.IsFieldTerm():
 		return fmt.Sprintf("%s.%s", o.Type.Package(), o.Field.Constant()), nil
 	case o.IsEdgeFieldTerm(), o.IsEdgeCountTerm():
@@ -828,7 +840,19 @@ func orderFields(n *gen.Type) ([]*OrderTerm, error) {
 					return err == nil && lo.Contains(ant.OrderField, ef)
 				})
 				if idx == -1 {
-					return nil, fmt.Errorf("entgql: order field %s defined on edge %s.%s was not found on its reference", ant.OrderField, n.Name, e.Name)
+					through, target, ok := twoHopOrderField(e, ef)
+					if !ok {
+						return nil, fmt.Errorf("entgql: order field %s defined on edge %s.%s was not found on its reference", ant.OrderField, n.Name, e.Name)
+					}
+					terms = append(terms, &OrderTerm{
+						Owner:   n,
+						GQL:     field,
+						Edge:    e,
+						Through: through,
+						Type:    through.Type,
+						Field:   target,
+					})
+					continue
 				}
 				terms = append(terms, &OrderTerm{
 					Owner: n,
@@ -844,6 +868,36 @@ func orderFields(n *gen.Type) ([]*OrderTerm, error) {
 		}
 	}
 	return terms, nil
+}
+
+// twoHopOrderField resolves an edge order field that matches no field on the
+// edge's type to an order field declared on one of that type's own edges. Both
+// edges must be unique and hold their foreign key, so the value is a single
+// correlated lookup. The lookup table is unaliased, so a second hop back to the first hop's own table yields NULL.
+func twoHopOrderField(e *gen.Edge, name string) (*gen.Edge, *gen.Field, bool) {
+	if !e.Unique || !e.OwnFK() {
+		return nil, nil, false
+	}
+	for _, through := range e.Type.Edges {
+		if !through.Unique || !through.OwnFK() || through.Type == nil {
+			continue
+		}
+		ant, err := annotation(through.Annotations)
+		if err != nil || ant.Skip.Is(SkipOrderField) || !lo.Contains(ant.OrderField, name) {
+			continue
+		}
+		prefix := strings.ToUpper(through.Name) + "_"
+		if !strings.HasPrefix(name, prefix) {
+			continue
+		}
+		targetName := strings.TrimPrefix(name, prefix)
+		for _, f := range through.Type.Fields {
+			if fieldAnt, err := annotation(f.Annotations); err == nil && lo.Contains(fieldAnt.OrderField, targetName) {
+				return through, f, true
+			}
+		}
+	}
+	return nil, nil, false
 }
 
 // hasWhereInput returns true if neither the edge nor its
