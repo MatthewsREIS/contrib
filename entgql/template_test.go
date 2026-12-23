@@ -987,7 +987,7 @@ func TestCollectionSubpkgTemplateContent(t *testing.T) {
 	require.NotContains(t, src, `template "gql_pagination/helper/load_total"`)
 
 	// Verify no $Scope references remain.
-	require.NotContains(t, src, "Scope")
+	require.NotContains(t, src, "$.Scope")
 
 	// Verify $.HasWhereInputTemplate is used.
 	require.Contains(t, src, "HasWhereInputTemplate")
@@ -1297,7 +1297,7 @@ func TestCollectionSubpkgTemplateCustomArm(t *testing.T) {
 	// M2M fork: join table plus the indexed PK constant, never an FK column.
 	// User.groups is a forward M2M (index 0), so the join uses PrimaryKey[1].
 	user := renderCollectionSubpkg(t, "User")
-	require.Contains(t, user, "joinT := sql.Table(user.GroupsTable)")
+	require.Contains(t, user, "joinT := sqlgraph.ScopedJunction(s, sql.Table(user.GroupsTable))")
 	require.Contains(t, user, "s.Join(joinT).On(s.C(group.FieldID), joinT.C(user.GroupsPrimaryKey[1]))")
 	require.Contains(t, user, "s.Where(sql.InValues(joinT.C(user.GroupsPrimaryKey[0]), ids...))")
 	require.Contains(t, user, "modify := entgql.LimitPerRow(user.GroupsPrimaryKey[0], limit, pager.OrderExpr(query))")
