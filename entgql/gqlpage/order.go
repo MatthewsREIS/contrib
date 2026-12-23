@@ -5,6 +5,12 @@
 // You may obtain a copy of the License at
 //
 //     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
 
 // Package gqlpage is the shared runtime behind generated <entity>/gql_pagination.go
 // files. It replaces the per-entity OrderField var block (one struct literal
@@ -81,7 +87,7 @@ func (f OrderField[T, ID]) String() string { return f.gql }
 
 // MarshalGQL implements graphql.Marshaler.
 func (f OrderField[T, ID]) MarshalGQL(w io.Writer) {
-	io.WriteString(w, strconv.Quote(f.String()))
+	_, _ = io.WriteString(w, strconv.Quote(f.String()))
 }
 
 // UnmarshalGQL implements graphql.Unmarshaler, resolving v against the

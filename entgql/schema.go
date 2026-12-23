@@ -305,16 +305,6 @@ func (e *schemaGenerator) splitTypeOwners(g *gen.Graph) (map[string]string, []st
 	return owners, entityNames, nil
 }
 
-// collectScalars examines a definition's fields for dynamic scalar types and tracks them.
-func (e *schemaGenerator) collectScalars(def *ast.Definition, usedScalars map[string]bool) {
-	for _, f := range def.Fields {
-		switch name := f.Type.Name(); name {
-		case "Time", "Map", "Upload", "Any", "Int32", "Int64", "Uint", "Uint32", "Uint64":
-			usedScalars[name] = true
-		}
-	}
-}
-
 func (e *schemaGenerator) buildTypes(g *gen.Graph, s *ast.Schema) error {
 	var queryFields ast.FieldList
 	if e.relaySpec {
