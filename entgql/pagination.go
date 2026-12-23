@@ -20,6 +20,7 @@ import (
 	"encoding/base64"
 	"fmt"
 	"io"
+	"reflect"
 	"strconv"
 	"strings"
 
@@ -130,12 +131,12 @@ func (n *NullsDirection) UnmarshalGQL(val interface{}) error {
 	return n.Validate()
 }
 
-// Reverse the direction.
+// Reverse the direction. An unset direction orders nulls last, so its reverse is NullsFirst.
 func (n NullsDirection) Reverse() NullsDirection {
-	if n == NullsLast {
-		return NullsFirst
+	if n == NullsFirst {
+		return NullsLast
 	}
-	return NullsLast
+	return NullsFirst
 }
 
 // PageInfo of a connection type.
@@ -326,6 +327,18 @@ func multiPredicate[T any](cursor *Cursor[T], opts *MultiCursorsOptions) (func(*
 		return nil, fmt.Errorf("orderBy nulls directions length %d does not match orderBy fields length %d", len(opts.NullsDirections), len(opts.Fields))
 	}
 
+	// A cursor that never left the process holds typed nil pointers for nulls,
+	// and the default ID order holds no value at all.
+	values = slices.Clone(values)
+	for i, value := range values {
+		if v := reflect.ValueOf(value); v.Kind() == reflect.Pointer && v.IsNil() {
+			values[i] = nil
+		}
+		if values[i] == nil && opts.Fields[i] == opts.FieldID {
+			values[i] = cursor.ID
+		}
+	}
+
 	// Ensure the row value is unique by adding
 	// the ID field, if not already present.
 	if slices.Index(opts.Fields, opts.FieldID) == -1 {
@@ -364,73 +377,24 @@ func multiPredicate[T any](cursor *Cursor[T], opts *MultiCursorsOptions) (func(*
 			if opts.NullsDirections[i] == "" {
     		opts.NullsDirections[i] = NullsLast
 			}
-			if opts.Directions[i] == OrderDirectionAsc {
-				switch {
-				case values[i] == nil && opts.NullsDirections[i] == NullsFirst:
-					// ASC + NULLS FIRST + NULL → paginate remaining nulls (by ID) OR bridge to non-nulls
-					ands = append(ands, sql.Or(
-						sql.And(
-							sql.IsNull(s.C(column)),
-							sql.GT(s.C(getColumnNameForField(opts.FieldID)), cursor.ID),
-						),
-						sql.NotNull(s.C(column)),
-					))
-
-				case values[i] != nil && opts.NullsDirections[i] == NullsFirst:
-					// ASC + NULLS FIRST + non-null → skip nulls, fetch greater non-nulls
-					ands = append(ands, sql.And(
-						sql.NotNull(s.C(column)),
-						sql.GT(s.C(column), values[i]),
-					))
-
-				case values[i] == nil && opts.NullsDirections[i] == NullsLast:
-					// ASC + NULLS LAST + NULL → fetch remaining nulls (ID tie-break)
-					ands = append(ands, sql.And(
-						sql.IsNull(s.C(column)),
-						sql.GT(s.C(getColumnNameForField(opts.FieldID)), cursor.ID),
-					))
-
-				case values[i] != nil && opts.NullsDirections[i] == NullsLast:
-					// ASC + NULLS LAST + value → fetch greater values and nulls
-					ands = append(ands, sql.Or(
-						sql.GT(s.C(column), values[i]),
-						sql.IsNull(s.C(column)),
-					))
+			// Rows tied on this column, nulls included, are left to the next terms, which end with the ID.
+			nullsLast := opts.NullsDirections[i] == NullsLast
+			switch {
+			case values[i] == nil && nullsLast:
+				continue
+			case values[i] == nil:
+				ands = append(ands, sql.NotNull(s.C(column)))
+			default:
+				beyond := sql.GT(s.C(column), values[i])
+				if opts.Directions[i] == OrderDirectionDesc {
+					beyond = sql.LT(s.C(column), values[i])
 				}
-			} else { // OrderDirectionDesc
-				switch {
-				case values[i] == nil && opts.NullsDirections[i] == NullsFirst:
-					// DESC + NULLS FIRST + NULL → paginate remaining nulls (by ID, descending)
-					ands = append(ands, sql.And(
-						sql.IsNull(s.C(column)),
-						sql.LT(s.C(getColumnNameForField(opts.FieldID)), cursor.ID),
-					))
-
-				case values[i] != nil && opts.NullsDirections[i] == NullsFirst:
-					// DESC + NULLS FIRST + value → fetch lesser values or nulls
-					ands = append(ands, sql.Or(
-						sql.LT(s.C(column), values[i]),
-						sql.IsNull(s.C(column)),
-					))
-
-				case values[i] == nil && opts.NullsDirections[i] == NullsLast:
-					// DESC + NULLS LAST + NULL → paginate remaining nulls (by ID)
-					ands = append(ands, sql.And(
-						sql.IsNull(s.C(column)),
-						sql.GT(s.C(getColumnNameForField(opts.FieldID)), cursor.ID),
-					))
-
-				case values[i] != nil && opts.NullsDirections[i] == NullsLast:
-					// DESC + NULLS LAST + value → skip nulls, fetch lesser non-nulls
-					ands = append(ands, sql.And(
-						sql.NotNull(s.C(column)),
-						sql.LT(s.C(column), values[i]),
-					))
+				if nullsLast {
+					beyond = sql.Or(beyond, sql.IsNull(s.C(column)))
 				}
+				ands = append(ands, beyond)
 			}
-			if len(ands) > 0 {
-				or = append(or, sql.And(ands...))
-			}
+			or = append(or, sql.And(ands...))
 		}
 		s.Where(sql.Or(or...))
 	}, nil
