@@ -3311,7 +3311,7 @@ func TestPrivateFieldSelectionForPagination(t *testing.T) {
 	rec.reset()
 	gqlc.MustPost(query2, &rsp2)
 	require.Equal(t, []string{
-		"SELECT `todos`.`id`, `todos`.`text`, `todos`.`status` FROM `todos` LEFT JOIN `categories` AS `t1` ON `todos`.`category_id` = `t1`.`id` WHERE `todos`.`status` IS NOT NULL AND `todos`.`status` < ? OR (`todos`.`status` = ? AND (`todos`.`id` > ? OR `todos`.`id` IS NULL)) GROUP BY `todos`.`id` ORDER BY `todos`.`status` DESC NULLS LAST, `todos`.`id` LIMIT 3",
+		"SELECT `todos`.`id`, `todos`.`text`, `todos`.`status` FROM `todos` LEFT JOIN `categories` AS `t1` ON `todos`.`category_id` = `t1`.`id` WHERE `todos`.`status` < ? OR `todos`.`status` IS NULL OR (`todos`.`status` = ? AND (`todos`.`id` > ? OR `todos`.`id` IS NULL)) GROUP BY `todos`.`id` ORDER BY `todos`.`status` DESC NULLS LAST, `todos`.`id` LIMIT 3",
 	}, rec.queries)
 }
 
