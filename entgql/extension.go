@@ -1357,10 +1357,10 @@ func (e *Extension) generateNodeEntityFile(g *gen.Graph, n *gen.Type) error {
 // This prevents goimports from picking wrong packages (e.g., gofrs/uuid vs google/uuid).
 func (e *Extension) processImports(path string, src []byte) ([]byte, error) {
 	resolvePath := path
-	if e.importsDir != "" {
+	if e.importsDir != "" && filepath.Dir(path) == e.splitTmpDir {
 		resolvePath = filepath.Join(e.importsDir, filepath.Base(path))
 	}
-	return formatSource(resolvePath, src, e.packageNames(path))
+	return gen.FormatSource(resolvePath, src, e.packageNames(path))
 }
 
 type dirNames struct {
@@ -1390,7 +1390,7 @@ func (e *Extension) packageNames(path string) map[string]map[string]bool {
 			if err != nil {
 				continue
 			}
-			pkg, found := packageLevelNames(file, src)
+			pkg, found := gen.PackageLevelNames(file, src)
 			if pkg == "" {
 				continue
 			}
