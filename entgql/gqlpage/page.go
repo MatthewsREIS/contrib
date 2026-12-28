@@ -222,7 +222,7 @@ func cursorValue[Q any, T any, ID any](ops *Ops[Q, T, ID], f *OrderField[T, ID],
 }
 
 // cursor builds the single-order pagination cursor for v: the entity ID as
-// ops.ID reports it (which is the generated marshalID() on a mixed-ID
+// ops.ID reports it (which is entgql.MarshalID on a mixed-ID
 // graph, where T.ID's native type is not the package-wide cursor ID type),
 // plus the order field's value.
 func cursor[Q any, T any, ID any](ops *Ops[Q, T, ID], f *OrderField[T, ID], v *T) entgql.Cursor[ID] {

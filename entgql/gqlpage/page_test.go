@@ -733,7 +733,7 @@ func TestToEdge_UsesGivenOrderOrFallsBackToDefault(t *testing.T) {
 //
 // On a mixed-ID graph, gqlIDType forces the package-wide cursor ID type to
 // string while the model's own ID field keeps its native type, and the
-// generated Ops.ID is r.marshalID(). These tests instantiate exactly that
+// generated Ops.ID calls entgql.MarshalID. These tests instantiate exactly that
 // shape -- ID type param string over a uuid.UUID ID field -- which is what
 // the fixture graphs (todogotype, todopulid) generate. Every cursor below
 // panicked before the fix, because the cursor was built by reflecting on the
@@ -750,7 +750,7 @@ func newMixedIDOps(multiOrder bool, def *gqlpage.Order[fakeEntity, string]) *gql
 		Fields:      func(q *fakeQuery) []string { return q.Ctx.Fields },
 		AppendField: func(q *fakeQuery, f string) { q.Ctx.Fields = append(q.Ctx.Fields, f) },
 		ClearFields: func(q *fakeQuery) { q.Ctx.Fields = nil },
-		// The generated marshalID() for a mixed-ID graph.
+		// Stands in for entgql.MarshalID on a mixed-ID graph.
 		ID:         func(v *fakeEntity) string { return "gid:" + v.ID.String() },
 		Default:    def,
 		MultiOrder: multiOrder,

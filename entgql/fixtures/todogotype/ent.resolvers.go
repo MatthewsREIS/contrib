@@ -43,27 +43,27 @@ func (r *categoryResolver) Types(ctx context.Context, obj *ent.Category) (*Categ
 
 // Todos is the resolver for the todos field.
 func (r *categoryResolver) Todos(ctx context.Context, obj *ent.Category, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*gqlpage.Order[todo1.Todo, string], where *whereinputs.TodoWhereInput) (*gqlpage.Connection[todo1.Todo, string], error) {
-	panic(fmt.Errorf("not implemented: Todos - todos"))
+	return ent.ResolveCategoryTodos(obj, ctx, after, first, before, last, orderBy, where)
 }
 
 // SubCategories is the resolver for the subCategories field.
 func (r *categoryResolver) SubCategories(ctx context.Context, obj *ent.Category, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*gqlpage.Order[category.Category, string], where *whereinputs.CategoryWhereInput) (*gqlpage.Connection[category.Category, string], error) {
-	panic(fmt.Errorf("not implemented: SubCategories - subCategories"))
+	return ent.ResolveCategorySubCategories(obj, ctx, after, first, before, last, orderBy, where)
 }
 
 // User is the resolver for the user field.
 func (r *friendshipResolver) User(ctx context.Context, obj *ent.Friendship) (*ent.User, error) {
-	panic(fmt.Errorf("not implemented: User - user"))
+	return ent.ResolveFriendshipUser(obj, ctx)
 }
 
 // Friend is the resolver for the friend field.
 func (r *friendshipResolver) Friend(ctx context.Context, obj *ent.Friendship) (*ent.User, error) {
-	panic(fmt.Errorf("not implemented: Friend - friend"))
+	return ent.ResolveFriendshipFriend(obj, ctx)
 }
 
 // Users is the resolver for the users field.
 func (r *groupResolver) Users(ctx context.Context, obj *ent.Group, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *gqlpage.Order[user.User, string], where *whereinputs.UserWhereInput) (*gqlpage.Connection[user.User, string], error) {
-	panic(fmt.Errorf("not implemented: Users - users"))
+	return ent.ResolveGroupUsers(obj, ctx, after, first, before, last, orderBy, where)
 }
 
 // ID is the resolver for the id field.
@@ -113,17 +113,17 @@ func (r *queryResolver) Users(ctx context.Context, after *entgql.Cursor[string],
 
 // Parent is the resolver for the parent field.
 func (r *todoResolver) Parent(ctx context.Context, obj *ent.Todo) (*ent.Todo, error) {
-	panic(fmt.Errorf("not implemented: Parent - parent"))
+	return ent.ResolveTodoParent(obj, ctx)
 }
 
 // Children is the resolver for the children field.
 func (r *todoResolver) Children(ctx context.Context, obj *ent.Todo, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy []*gqlpage.Order[todo1.Todo, string], where *whereinputs.TodoWhereInput) (*gqlpage.Connection[todo1.Todo, string], error) {
-	panic(fmt.Errorf("not implemented: Children - children"))
+	return ent.ResolveTodoChildren(obj, ctx, after, first, before, last, orderBy, where)
 }
 
 // Category is the resolver for the category field.
 func (r *todoResolver) Category(ctx context.Context, obj *ent.Todo) (*ent.Category, error) {
-	panic(fmt.Errorf("not implemented: Category - category"))
+	return ent.ResolveTodoCategory(obj, ctx)
 }
 
 // Username is the resolver for the username field.
@@ -143,17 +143,17 @@ func (r *userResolver) Metadata(ctx context.Context, obj *ent.User) (map[string]
 
 // Groups is the resolver for the groups field.
 func (r *userResolver) Groups(ctx context.Context, obj *ent.User, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, where *whereinputs.GroupWhereInput) (*gqlpage.Connection[group.Group, string], error) {
-	panic(fmt.Errorf("not implemented: Groups - groups"))
+	return ent.ResolveUserGroups(obj, ctx, after, first, before, last, where)
 }
 
 // Friends is the resolver for the friends field.
 func (r *userResolver) Friends(ctx context.Context, obj *ent.User, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, orderBy *gqlpage.Order[user.User, string], where *whereinputs.UserWhereInput) (*gqlpage.Connection[user.User, string], error) {
-	panic(fmt.Errorf("not implemented"))
+	panic(fmt.Errorf("not implemented: Friends - friends"))
 }
 
 // Friendships is the resolver for the friendships field.
 func (r *userResolver) Friendships(ctx context.Context, obj *ent.User, after *entgql.Cursor[string], first *int, before *entgql.Cursor[string], last *int, where *whereinputs.FriendshipWhereInput) (*gqlpage.Connection[friendship.Friendship, string], error) {
-	panic(fmt.Errorf("not implemented"))
+	panic(fmt.Errorf("not implemented: Friendships - friendships"))
 }
 
 // Types is the resolver for the types field.

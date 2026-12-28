@@ -860,10 +860,8 @@ func TestMutationInputSiblingTemplateExecution_AppendPairing(t *testing.T) {
 	// fa: tag -- the append-guard/value pairing this template must preserve
 	// (gqlinput's buildPlan pairs an fa:<name> field with the nearest
 	// preceding f:<name> field of the SAME descriptor name, by declaration
-	// order) had no persisted coverage of what THIS TEMPLATE emits. Can't add
-	// a JSON-slice field to the todo schema (entgql/fixtures/todo* fixtures
-	// must not be regenerated), so build one synthetic append-eligible field
-	// directly instead. Reuses a loaded graph purely for its Config
+	// order) had no persisted coverage of what THIS TEMPLATE emits. Build one
+	// synthetic append-eligible field directly. Reuses a loaded graph purely for its Config
 	// (Header/Package) -- nothing else graph-wide is needed on this path.
 	s, err := gen.NewStorage("sql")
 	require.NoError(t, err)

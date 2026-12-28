@@ -40,7 +40,7 @@ func TestSanity(t *testing.T) {
 
 	todos := ec.Todo.CreateBulk(
 		ec.Todo.Create().With(todo.Field.ID.Set("todos/1"), todo.Field.Text.Set("1"), todo.Field.Status.Set(todo.StatusInProgress)),
-		ec.Todo.Create().With(todo.Field.ID.Set("todos/2"), todo.Field.Text.Set("2"), todo.Field.Status.Set(todo.StatusInProgress)),
+		ec.Todo.Create().With(todo.Field.ID.Set("todos/2"), todo.Edge.Parent.SetID("todos/1"), todo.Field.Text.Set("2"), todo.Field.Status.Set(todo.StatusInProgress)),
 		ec.Todo.Create().With(todo.Field.ID.Set("todos/3"), todo.Field.Text.Set("3"), todo.Field.Status.Set(todo.StatusInProgress)),
 	).SaveX(ctx)
 
@@ -60,4 +60,26 @@ func TestSanity(t *testing.T) {
 		require.NoError(t, err)
 		require.Equal(t, todos[i].Text, rsp.Node.Text)
 	}
+
+	var rsp struct {
+		Node struct {
+			Parent   struct{ Text string }
+			Children struct {
+				Edges []struct{ Node struct{ Text string } }
+			}
+		}
+	}
+	const edges = `query node($id: ID!) {
+		node(id: $id) {
+			... on Todo {
+				parent { text }
+				children { edges { node { text } } }
+			}
+		}
+	}`
+	require.NoError(t, gqlc.Post(edges, &rsp, client.Var("id", "todos/2")))
+	require.Equal(t, "1", rsp.Node.Parent.Text)
+	require.NoError(t, gqlc.Post(edges, &rsp, client.Var("id", "todos/1")))
+	require.Len(t, rsp.Node.Children.Edges, 1)
+	require.Equal(t, "2", rsp.Node.Children.Edges[0].Node.Text)
 }
