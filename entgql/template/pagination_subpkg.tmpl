@@ -72,7 +72,7 @@ type (
 			{{- if $f.IsFieldTerm }}
 				// {{ $var }} orders {{ $f.Type.Name }} by {{ $f.Field.Name }}.
 			{{- else }}
-				// {{ $var }} sorts by {{ $f.GQL }}.
+				// {{ $var }} orders by {{ $f.GQL }}.
 			{{- end }}
 			{{- if $f.IsFieldTerm }}
 				{{- if $f.HasExpression }}
