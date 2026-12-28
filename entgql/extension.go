@@ -771,27 +771,6 @@ func (e *Extension) generateSplitWhereInputs(g *gen.Graph) error {
 	return nil
 }
 
-// generateSplitMutationInputs generates per-entity mutation input files.
-func (e *Extension) generateSplitMutationInputs(g *gen.Graph) error {
-	inputs, err := mutationInputs(g.Nodes)
-	if err != nil {
-		return err
-	}
-	byEntity := make(map[string][]*MutationDescriptor)
-	for _, input := range inputs {
-		byEntity[input.Type.Name] = append(byEntity[input.Type.Name], input)
-	}
-	var fns []func() error
-	for name, entityInputs := range byEntity {
-		name := name
-		entityInputs := entityInputs
-		fns = append(fns, func() error { return e.generateMutationInputFile(g, name, entityInputs) })
-		fns = append(fns, func() error { return e.generateMutationInputSubpkgFile(g, name, entityInputs) })
-		fns = append(fns, func() error { return e.generateMutationInputSiblingFile(g, name, entityInputs) })
-	}
-	return parallelGenerate(fns)
-}
-
 // generateSplitPagination overwrites the monolithic pagination file with shared-only
 // content, then generates per-entity pagination files.
 func (e *Extension) generateSplitPagination(g *gen.Graph) error {

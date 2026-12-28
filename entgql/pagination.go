@@ -362,7 +362,7 @@ func multiPredicate[T any](cursor *Cursor[T], opts *MultiCursorsOptions) (func(*
 				}
 			}
 			if opts.NullsDirections[i] == "" {
-    		opts.NullsDirections[i] = NullsLast
+				opts.NullsDirections[i] = NullsLast
 			}
 			if opts.Directions[i] == OrderDirectionAsc {
 				switch {
