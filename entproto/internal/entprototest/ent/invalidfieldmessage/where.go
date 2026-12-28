@@ -4,53 +4,25 @@ package invalidfieldmessage
 
 import (
 	"entgo.io/contrib/entproto/internal/entprototest/ent/predicate"
+	"entgo.io/contrib/entproto/internal/entprototest/ent/schema"
 	"entgo.io/ent/dialect/sql"
+	"entgo.io/ent/runtime/entfield"
 )
 
-// ID filters vertices based on their ID field.
-func ID(id int) predicate.InvalidFieldMessage {
-	return predicate.InvalidFieldMessage(sql.FieldEQ(FieldID, id))
+// Field holds typed predicate/order handles for every comparable field of the InvalidFieldMessage type.
+var Field = struct {
+	// ID is the handle for the id field.
+	ID entfield.Number[int]
+	// JSON is the handle for the "json" field.
+	JSON entfield.JSON[*schema.SomeJSON]
+}{
+	ID:   entfield.NewNumber[int](FieldID, "id"),
+	JSON: entfield.NewJSON[*schema.SomeJSON]("json"),
 }
 
-// IDEQ applies the EQ predicate on the ID field.
-func IDEQ(id int) predicate.InvalidFieldMessage {
-	return predicate.InvalidFieldMessage(sql.FieldEQ(FieldID, id))
-}
-
-// IDNEQ applies the NEQ predicate on the ID field.
-func IDNEQ(id int) predicate.InvalidFieldMessage {
-	return predicate.InvalidFieldMessage(sql.FieldNEQ(FieldID, id))
-}
-
-// IDIn applies the In predicate on the ID field.
-func IDIn(ids ...int) predicate.InvalidFieldMessage {
-	return predicate.InvalidFieldMessage(sql.FieldIn(FieldID, ids...))
-}
-
-// IDNotIn applies the NotIn predicate on the ID field.
-func IDNotIn(ids ...int) predicate.InvalidFieldMessage {
-	return predicate.InvalidFieldMessage(sql.FieldNotIn(FieldID, ids...))
-}
-
-// IDGT applies the GT predicate on the ID field.
-func IDGT(id int) predicate.InvalidFieldMessage {
-	return predicate.InvalidFieldMessage(sql.FieldGT(FieldID, id))
-}
-
-// IDGTE applies the GTE predicate on the ID field.
-func IDGTE(id int) predicate.InvalidFieldMessage {
-	return predicate.InvalidFieldMessage(sql.FieldGTE(FieldID, id))
-}
-
-// IDLT applies the LT predicate on the ID field.
-func IDLT(id int) predicate.InvalidFieldMessage {
-	return predicate.InvalidFieldMessage(sql.FieldLT(FieldID, id))
-}
-
-// IDLTE applies the LTE predicate on the ID field.
-func IDLTE(id int) predicate.InvalidFieldMessage {
-	return predicate.InvalidFieldMessage(sql.FieldLTE(FieldID, id))
-}
+// Edge holds typed edge handles for every edge of the InvalidFieldMessage type.
+var Edge = struct {
+}{}
 
 // And groups predicates with the AND operator between them.
 func And(predicates ...predicate.InvalidFieldMessage) predicate.InvalidFieldMessage {

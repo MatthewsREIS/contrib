@@ -5,72 +5,23 @@ package enumwithconflictingvalue
 import (
 	"entgo.io/contrib/entproto/internal/entprototest/ent/predicate"
 	"entgo.io/ent/dialect/sql"
+	"entgo.io/ent/runtime/entfield"
 )
 
-// ID filters vertices based on their ID field.
-func ID(id int) predicate.EnumWithConflictingValue {
-	return predicate.EnumWithConflictingValue(sql.FieldEQ(FieldID, id))
+// Field holds typed predicate/order handles for every comparable field of the EnumWithConflictingValue type.
+var Field = struct {
+	// ID is the handle for the id field.
+	ID entfield.Number[int]
+	// Enum is the handle for the "enum" field.
+	Enum entfield.Enum[Enum]
+}{
+	ID:   entfield.NewNumber[int](FieldID, "id"),
+	Enum: entfield.NewEnum[Enum](FieldEnum, "enum"),
 }
 
-// IDEQ applies the EQ predicate on the ID field.
-func IDEQ(id int) predicate.EnumWithConflictingValue {
-	return predicate.EnumWithConflictingValue(sql.FieldEQ(FieldID, id))
-}
-
-// IDNEQ applies the NEQ predicate on the ID field.
-func IDNEQ(id int) predicate.EnumWithConflictingValue {
-	return predicate.EnumWithConflictingValue(sql.FieldNEQ(FieldID, id))
-}
-
-// IDIn applies the In predicate on the ID field.
-func IDIn(ids ...int) predicate.EnumWithConflictingValue {
-	return predicate.EnumWithConflictingValue(sql.FieldIn(FieldID, ids...))
-}
-
-// IDNotIn applies the NotIn predicate on the ID field.
-func IDNotIn(ids ...int) predicate.EnumWithConflictingValue {
-	return predicate.EnumWithConflictingValue(sql.FieldNotIn(FieldID, ids...))
-}
-
-// IDGT applies the GT predicate on the ID field.
-func IDGT(id int) predicate.EnumWithConflictingValue {
-	return predicate.EnumWithConflictingValue(sql.FieldGT(FieldID, id))
-}
-
-// IDGTE applies the GTE predicate on the ID field.
-func IDGTE(id int) predicate.EnumWithConflictingValue {
-	return predicate.EnumWithConflictingValue(sql.FieldGTE(FieldID, id))
-}
-
-// IDLT applies the LT predicate on the ID field.
-func IDLT(id int) predicate.EnumWithConflictingValue {
-	return predicate.EnumWithConflictingValue(sql.FieldLT(FieldID, id))
-}
-
-// IDLTE applies the LTE predicate on the ID field.
-func IDLTE(id int) predicate.EnumWithConflictingValue {
-	return predicate.EnumWithConflictingValue(sql.FieldLTE(FieldID, id))
-}
-
-// EnumEQ applies the EQ predicate on the "enum" field.
-func EnumEQ(v Enum) predicate.EnumWithConflictingValue {
-	return predicate.EnumWithConflictingValue(sql.FieldEQ(FieldEnum, v))
-}
-
-// EnumNEQ applies the NEQ predicate on the "enum" field.
-func EnumNEQ(v Enum) predicate.EnumWithConflictingValue {
-	return predicate.EnumWithConflictingValue(sql.FieldNEQ(FieldEnum, v))
-}
-
-// EnumIn applies the In predicate on the "enum" field.
-func EnumIn(vs ...Enum) predicate.EnumWithConflictingValue {
-	return predicate.EnumWithConflictingValue(sql.FieldIn(FieldEnum, vs...))
-}
-
-// EnumNotIn applies the NotIn predicate on the "enum" field.
-func EnumNotIn(vs ...Enum) predicate.EnumWithConflictingValue {
-	return predicate.EnumWithConflictingValue(sql.FieldNotIn(FieldEnum, vs...))
-}
+// Edge holds typed edge handles for every edge of the EnumWithConflictingValue type.
+var Edge = struct {
+}{}
 
 // And groups predicates with the AND operator between them.
 func And(predicates ...predicate.EnumWithConflictingValue) predicate.EnumWithConflictingValue {

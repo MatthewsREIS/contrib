@@ -7,4 +7,4 @@ import (
 )
 
 // Message is the predicate function for message builders.
-type Message func(*sql.Selector)
+type Message = func(*sql.Selector)

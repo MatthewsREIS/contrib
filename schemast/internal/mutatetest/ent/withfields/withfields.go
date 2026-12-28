@@ -3,7 +3,7 @@
 package withfields
 
 import (
-	"entgo.io/ent/dialect/sql"
+	"entgo.io/ent/runtime/entfield"
 )
 
 const (
@@ -34,14 +34,4 @@ func ValidColumn(column string) bool {
 }
 
 // OrderOption defines the ordering options for the WithFields queries.
-type OrderOption func(*sql.Selector)
-
-// ByID orders the results by the id field.
-func ByID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldID, opts...).ToFunc()
-}
-
-// ByExisting orders the results by the existing field.
-func ByExisting(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldExisting, opts...).ToFunc()
-}
+type OrderOption = entfield.Order

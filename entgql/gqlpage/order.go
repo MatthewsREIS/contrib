@@ -32,6 +32,12 @@ type Valuer interface {
 	Value(name string) (ent.Value, error)
 }
 
+// getValuer is Valuer for an entity with a field named "value", whose
+// accessor ent names GetValue.
+type getValuer interface {
+	GetValue(name string) (ent.Value, error)
+}
+
 // fieldIndex resolves name's reflect index on t, panicking loudly if the
 // field is absent — a codegen bug here must fail at package-init time (every
 // OrderField is built from a package-level var initializer), not on the first
@@ -178,11 +184,14 @@ func Computed[T any, ID any](gql, column, valueField string,
 		toTerm: term,
 	}
 	f.Value = func(t *T) (ent.Value, error) {
-		vv, ok := any(t).(Valuer)
-		if !ok {
+		switch vv := any(t).(type) {
+		case Valuer:
+			return vv.Value(valueField)
+		case getValuer:
+			return vv.GetValue(valueField)
+		default:
 			panic(fmt.Sprintf("gqlpage: %T does not implement Valuer", t))
 		}
-		return vv.Value(valueField)
 	}
 	return f
 }

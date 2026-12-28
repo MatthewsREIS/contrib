@@ -5,52 +5,20 @@ package explicitskippedmessage
 import (
 	"entgo.io/contrib/entproto/internal/entprototest/ent/predicate"
 	"entgo.io/ent/dialect/sql"
+	"entgo.io/ent/runtime/entfield"
 )
 
-// ID filters vertices based on their ID field.
-func ID(id int) predicate.ExplicitSkippedMessage {
-	return predicate.ExplicitSkippedMessage(sql.FieldEQ(FieldID, id))
+// Field holds typed predicate/order handles for every comparable field of the ExplicitSkippedMessage type.
+var Field = struct {
+	// ID is the handle for the id field.
+	ID entfield.Number[int]
+}{
+	ID: entfield.NewNumber[int](FieldID, "id"),
 }
 
-// IDEQ applies the EQ predicate on the ID field.
-func IDEQ(id int) predicate.ExplicitSkippedMessage {
-	return predicate.ExplicitSkippedMessage(sql.FieldEQ(FieldID, id))
-}
-
-// IDNEQ applies the NEQ predicate on the ID field.
-func IDNEQ(id int) predicate.ExplicitSkippedMessage {
-	return predicate.ExplicitSkippedMessage(sql.FieldNEQ(FieldID, id))
-}
-
-// IDIn applies the In predicate on the ID field.
-func IDIn(ids ...int) predicate.ExplicitSkippedMessage {
-	return predicate.ExplicitSkippedMessage(sql.FieldIn(FieldID, ids...))
-}
-
-// IDNotIn applies the NotIn predicate on the ID field.
-func IDNotIn(ids ...int) predicate.ExplicitSkippedMessage {
-	return predicate.ExplicitSkippedMessage(sql.FieldNotIn(FieldID, ids...))
-}
-
-// IDGT applies the GT predicate on the ID field.
-func IDGT(id int) predicate.ExplicitSkippedMessage {
-	return predicate.ExplicitSkippedMessage(sql.FieldGT(FieldID, id))
-}
-
-// IDGTE applies the GTE predicate on the ID field.
-func IDGTE(id int) predicate.ExplicitSkippedMessage {
-	return predicate.ExplicitSkippedMessage(sql.FieldGTE(FieldID, id))
-}
-
-// IDLT applies the LT predicate on the ID field.
-func IDLT(id int) predicate.ExplicitSkippedMessage {
-	return predicate.ExplicitSkippedMessage(sql.FieldLT(FieldID, id))
-}
-
-// IDLTE applies the LTE predicate on the ID field.
-func IDLTE(id int) predicate.ExplicitSkippedMessage {
-	return predicate.ExplicitSkippedMessage(sql.FieldLTE(FieldID, id))
-}
+// Edge holds typed edge handles for every edge of the ExplicitSkippedMessage type.
+var Edge = struct {
+}{}
 
 // And groups predicates with the AND operator between them.
 func And(predicates ...predicate.ExplicitSkippedMessage) predicate.ExplicitSkippedMessage {

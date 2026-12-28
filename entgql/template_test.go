@@ -261,7 +261,7 @@ func TestPaginationSharedTemplateExecution(t *testing.T) {
 	s, err := gen.NewStorage("sql")
 	require.NoError(t, err)
 
-	graph, err := entc.LoadGraph("./internal/todo/ent/schema", &gen.Config{
+	graph, err := entc.LoadGraph("./fixtures/todo/ent/schema", &gen.Config{
 		Storage: s,
 	})
 	require.NoError(t, err)
@@ -366,7 +366,7 @@ func TestCollectionSharedTemplateExecution(t *testing.T) {
 	s, err := gen.NewStorage("sql")
 	require.NoError(t, err)
 
-	graph, err := entc.LoadGraph("./internal/todo/ent/schema", &gen.Config{
+	graph, err := entc.LoadGraph("./fixtures/todo/ent/schema", &gen.Config{
 		Storage: s,
 	})
 	require.NoError(t, err)
@@ -468,7 +468,7 @@ func TestPaginationEntityTemplateExecution(t *testing.T) {
 	s, err := gen.NewStorage("sql")
 	require.NoError(t, err)
 
-	graph, err := entc.LoadGraph("./internal/todo/ent/schema", &gen.Config{
+	graph, err := entc.LoadGraph("./fixtures/todo/ent/schema", &gen.Config{
 		Storage: s,
 	})
 	require.NoError(t, err)
@@ -539,7 +539,7 @@ func TestPaginationEntityTemplateMultipleEntities(t *testing.T) {
 	s, err := gen.NewStorage("sql")
 	require.NoError(t, err)
 
-	graph, err := entc.LoadGraph("./internal/todo/ent/schema", &gen.Config{
+	graph, err := entc.LoadGraph("./fixtures/todo/ent/schema", &gen.Config{
 		Storage: s,
 	})
 	require.NoError(t, err)
@@ -605,7 +605,7 @@ func TestPaginationSubpkgTemplateExecution(t *testing.T) {
 	s, err := gen.NewStorage("sql")
 	require.NoError(t, err)
 
-	graph, err := entc.LoadGraph("./internal/todo/ent/schema", &gen.Config{
+	graph, err := entc.LoadGraph("./fixtures/todo/ent/schema", &gen.Config{
 		Storage: s,
 	})
 	require.NoError(t, err)
@@ -656,7 +656,7 @@ func TestPaginationSubpkgTemplateExecution(t *testing.T) {
 	require.Contains(t, without, "func TodoToEdge(")
 	require.Contains(t, without, "gqlpage.Paginate(")
 	// ToEdge takes Ops, not just the default order: the cursor ID comes
-	// from Ops.ID (the generated marshalID() on a mixed-ID graph).
+	// from Ops.ID (entgql.MarshalID on a mixed-ID graph).
 	require.Contains(t, without, "gqlpage.ToEdge(_m, order, TodoOps)")
 
 	// --- with EntGQLExtension: MaxPageSize must reflect the configured value ---
@@ -671,7 +671,7 @@ func TestPaginationSubpkgTemplateExecution(t *testing.T) {
 func TestSubpkgTemplatesAliasUppercaseIDPackage(t *testing.T) {
 	s, err := gen.NewStorage("sql")
 	require.NoError(t, err)
-	graph, err := entc.LoadGraph("./internal/todo/ent/schema", &gen.Config{Storage: s})
+	graph, err := entc.LoadGraph("./fixtures/todo/ent/schema", &gen.Config{Storage: s})
 	require.NoError(t, err)
 
 	var todoNode *gen.Type
@@ -738,7 +738,7 @@ func TestSubpkgTemplatesAliasUppercaseIDPackage(t *testing.T) {
 func TestMutationInputSiblingImportsOnlyInputTypes(t *testing.T) {
 	s, err := gen.NewStorage("sql")
 	require.NoError(t, err)
-	graph, err := entc.LoadGraph("./internal/todo/ent/schema", &gen.Config{Storage: s})
+	graph, err := entc.LoadGraph("./fixtures/todo/ent/schema", &gen.Config{Storage: s})
 	require.NoError(t, err)
 
 	custom := func(pkg string) *field.TypeInfo {
@@ -785,7 +785,7 @@ func TestMutationInputSiblingTemplateExecution(t *testing.T) {
 	s, err := gen.NewStorage("sql")
 	require.NoError(t, err)
 
-	graph, err := entc.LoadGraph("./internal/todo/ent/schema", &gen.Config{
+	graph, err := entc.LoadGraph("./fixtures/todo/ent/schema", &gen.Config{
 		Storage: s,
 	})
 	require.NoError(t, err)
@@ -861,14 +861,14 @@ func TestMutationInputSiblingTemplateExecution_AppendPairing(t *testing.T) {
 	// (gqlinput's buildPlan pairs an fa:<name> field with the nearest
 	// preceding f:<name> field of the SAME descriptor name, by declaration
 	// order) had no persisted coverage of what THIS TEMPLATE emits. Can't add
-	// a JSON-slice field to the todo schema (entgql/internal/todo* fixtures
+	// a JSON-slice field to the todo schema (entgql/fixtures/todo* fixtures
 	// must not be regenerated), so build one synthetic append-eligible field
 	// directly instead. Reuses a loaded graph purely for its Config
 	// (Header/Package) -- nothing else graph-wide is needed on this path.
 	s, err := gen.NewStorage("sql")
 	require.NoError(t, err)
 
-	graph, err := entc.LoadGraph("./internal/todo/ent/schema", &gen.Config{
+	graph, err := entc.LoadGraph("./fixtures/todo/ent/schema", &gen.Config{
 		Storage: s,
 	})
 	require.NoError(t, err)
@@ -1002,7 +1002,7 @@ func TestCollectionEntityTemplateExecution(t *testing.T) {
 	s, err := gen.NewStorage("sql")
 	require.NoError(t, err)
 
-	graph, err := entc.LoadGraph("./internal/todo/ent/schema", &gen.Config{
+	graph, err := entc.LoadGraph("./fixtures/todo/ent/schema", &gen.Config{
 		Storage: s,
 	})
 	require.NoError(t, err)
@@ -1042,7 +1042,7 @@ func TestCollectionSubpkgTemplateExecution(t *testing.T) {
 	s, err := gen.NewStorage("sql")
 	require.NoError(t, err)
 
-	graph, err := entc.LoadGraph("./internal/todo/ent/schema", &gen.Config{
+	graph, err := entc.LoadGraph("./fixtures/todo/ent/schema", &gen.Config{
 		Storage: s,
 	})
 	require.NoError(t, err)
@@ -1090,7 +1090,7 @@ func TestCollectionSubpkgTemplateExecution(t *testing.T) {
 	require.Contains(t, output, "whereField")
 
 	// Verify per-entity imports.
-	require.Contains(t, output, `"entgo.io/contrib/entgql/internal/todo/ent/todo"`)
+	require.Contains(t, output, `"entgo.io/contrib/entgql/fixtures/todo/ent/todo"`)
 }
 
 func TestCollectionEntityTemplateNoWhereInput(t *testing.T) {
@@ -1099,7 +1099,7 @@ func TestCollectionEntityTemplateNoWhereInput(t *testing.T) {
 	s, err := gen.NewStorage("sql")
 	require.NoError(t, err)
 
-	graph, err := entc.LoadGraph("./internal/todo/ent/schema", &gen.Config{
+	graph, err := entc.LoadGraph("./fixtures/todo/ent/schema", &gen.Config{
 		Storage: s,
 	})
 	require.NoError(t, err)
@@ -1135,7 +1135,7 @@ func TestCollectionSubpkgTemplateNoWhereInput(t *testing.T) {
 	s, err := gen.NewStorage("sql")
 	require.NoError(t, err)
 
-	graph, err := entc.LoadGraph("./internal/todo/ent/schema", &gen.Config{
+	graph, err := entc.LoadGraph("./fixtures/todo/ent/schema", &gen.Config{
 		Storage: s,
 	})
 	require.NoError(t, err)
@@ -1180,7 +1180,7 @@ func renderCollectionSubpkg(t *testing.T, name string) string {
 	t.Helper()
 	s, err := gen.NewStorage("sql")
 	require.NoError(t, err)
-	graph, err := entc.LoadGraph("./internal/todo/ent/schema", &gen.Config{Storage: s})
+	graph, err := entc.LoadGraph("./fixtures/todo/ent/schema", &gen.Config{Storage: s})
 	require.NoError(t, err)
 
 	var node *gen.Type
@@ -1379,7 +1379,7 @@ func TestEdgeEntityTemplateExecution(t *testing.T) {
 	s, err := gen.NewStorage("sql")
 	require.NoError(t, err)
 
-	graph, err := entc.LoadGraph("./internal/todo/ent/schema", &gen.Config{
+	graph, err := entc.LoadGraph("./fixtures/todo/ent/schema", &gen.Config{
 		Storage: s,
 	})
 	require.NoError(t, err)
@@ -1417,7 +1417,7 @@ func TestEdgeSubpkgTemplateExecution(t *testing.T) {
 	s, err := gen.NewStorage("sql")
 	require.NoError(t, err)
 
-	graph, err := entc.LoadGraph("./internal/todo/ent/schema", &gen.Config{
+	graph, err := entc.LoadGraph("./fixtures/todo/ent/schema", &gen.Config{
 		Storage: s,
 	})
 	require.NoError(t, err)
@@ -1484,7 +1484,7 @@ func TestEdgeEntityTemplateNoWhereInput(t *testing.T) {
 	s, err := gen.NewStorage("sql")
 	require.NoError(t, err)
 
-	graph, err := entc.LoadGraph("./internal/todo/ent/schema", &gen.Config{
+	graph, err := entc.LoadGraph("./fixtures/todo/ent/schema", &gen.Config{
 		Storage: s,
 	})
 	require.NoError(t, err)
@@ -1518,7 +1518,7 @@ func TestEdgeSubpkgTemplateNoWhereInput(t *testing.T) {
 	s, err := gen.NewStorage("sql")
 	require.NoError(t, err)
 
-	graph, err := entc.LoadGraph("./internal/todo/ent/schema", &gen.Config{
+	graph, err := entc.LoadGraph("./fixtures/todo/ent/schema", &gen.Config{
 		Storage: s,
 	})
 	require.NoError(t, err)
@@ -1555,7 +1555,7 @@ func TestEdgeEntityTemplateMultipleEntities(t *testing.T) {
 	s, err := gen.NewStorage("sql")
 	require.NoError(t, err)
 
-	graph, err := entc.LoadGraph("./internal/todo/ent/schema", &gen.Config{
+	graph, err := entc.LoadGraph("./fixtures/todo/ent/schema", &gen.Config{
 		Storage: s,
 	})
 	require.NoError(t, err)
@@ -1649,7 +1649,7 @@ func TestNodeDescriptorSharedTemplateExecution(t *testing.T) {
 	s, err := gen.NewStorage("sql")
 	require.NoError(t, err)
 
-	graph, err := entc.LoadGraph("./internal/todo/ent/schema", &gen.Config{
+	graph, err := entc.LoadGraph("./fixtures/todo/ent/schema", &gen.Config{
 		Storage: s,
 	})
 	require.NoError(t, err)
@@ -1722,7 +1722,7 @@ func TestNodeDescriptorEntityTemplateExecution(t *testing.T) {
 	s, err := gen.NewStorage("sql")
 	require.NoError(t, err)
 
-	graph, err := entc.LoadGraph("./internal/todo/ent/schema", &gen.Config{
+	graph, err := entc.LoadGraph("./fixtures/todo/ent/schema", &gen.Config{
 		Storage: s,
 	})
 	require.NoError(t, err)
@@ -1770,8 +1770,8 @@ func TestNodeDescriptorEntityTemplateExecution(t *testing.T) {
 	require.Contains(t, output, "QueryTodoCategory(FromContext(ctx).Todo, _m)")
 
 	// Verify edge type imports.
-	require.Contains(t, output, `"entgo.io/contrib/entgql/internal/todo/ent/todo"`)
-	require.Contains(t, output, `"entgo.io/contrib/entgql/internal/todo/ent/category"`)
+	require.Contains(t, output, `"entgo.io/contrib/entgql/fixtures/todo/ent/todo"`)
+	require.Contains(t, output, `"entgo.io/contrib/entgql/fixtures/todo/ent/category"`)
 
 	// Verify NO shared code is present.
 	require.NotContains(t, output, "type Node struct")
@@ -1786,7 +1786,7 @@ func TestNodeDescriptorEntityTemplateMultipleEntities(t *testing.T) {
 	s, err := gen.NewStorage("sql")
 	require.NoError(t, err)
 
-	graph, err := entc.LoadGraph("./internal/todo/ent/schema", &gen.Config{
+	graph, err := entc.LoadGraph("./fixtures/todo/ent/schema", &gen.Config{
 		Storage: s,
 	})
 	require.NoError(t, err)
@@ -1899,7 +1899,7 @@ func TestNodeSharedTemplateExecution(t *testing.T) {
 	s, err := gen.NewStorage("sql")
 	require.NoError(t, err)
 
-	graph, err := entc.LoadGraph("./internal/todo/ent/schema", &gen.Config{
+	graph, err := entc.LoadGraph("./fixtures/todo/ent/schema", &gen.Config{
 		Storage: s,
 	})
 	require.NoError(t, err)
@@ -1949,7 +1949,7 @@ func TestNodeSharedTemplateExecution_WithoutNodeDescriptor(t *testing.T) {
 	s, err := gen.NewStorage("sql")
 	require.NoError(t, err)
 
-	graph, err := entc.LoadGraph("./internal/todo/ent/schema", &gen.Config{
+	graph, err := entc.LoadGraph("./fixtures/todo/ent/schema", &gen.Config{
 		Storage: s,
 	})
 	require.NoError(t, err)
@@ -2013,7 +2013,7 @@ func TestNodeEntityTemplateExecution(t *testing.T) {
 	s, err := gen.NewStorage("sql")
 	require.NoError(t, err)
 
-	graph, err := entc.LoadGraph("./internal/todo/ent/schema", &gen.Config{
+	graph, err := entc.LoadGraph("./fixtures/todo/ent/schema", &gen.Config{
 		Storage: s,
 	})
 	require.NoError(t, err)
@@ -2069,7 +2069,7 @@ func TestNodeEntityTemplateExecution(t *testing.T) {
 	require.Contains(t, output, "collectField")
 
 	// Verify entity package import.
-	require.Contains(t, output, `"entgo.io/contrib/entgql/internal/todo/ent/todo"`)
+	require.Contains(t, output, `"entgo.io/contrib/entgql/fixtures/todo/ent/todo"`)
 
 	// Verify NO shared code is present.
 	require.NotContains(t, output, "type Noder interface")
@@ -2083,7 +2083,7 @@ func TestNodeEntityTemplateExecution_WithoutCollection(t *testing.T) {
 	s, err := gen.NewStorage("sql")
 	require.NoError(t, err)
 
-	graph, err := entc.LoadGraph("./internal/todo/ent/schema", &gen.Config{
+	graph, err := entc.LoadGraph("./fixtures/todo/ent/schema", &gen.Config{
 		Storage: s,
 	})
 	require.NoError(t, err)
@@ -2124,7 +2124,7 @@ func TestNodeEntityTemplateMultipleEntities(t *testing.T) {
 	s, err := gen.NewStorage("sql")
 	require.NoError(t, err)
 
-	graph, err := entc.LoadGraph("./internal/todo/ent/schema", &gen.Config{
+	graph, err := entc.LoadGraph("./fixtures/todo/ent/schema", &gen.Config{
 		Storage: s,
 	})
 	require.NoError(t, err)
@@ -2212,7 +2212,7 @@ func TestCollectionAndPaginationImportIDPackage(t *testing.T) {
 	load := func(t *testing.T) *gen.Graph {
 		s, err := gen.NewStorage("sql")
 		require.NoError(t, err)
-		graph, err := entc.LoadGraph("./internal/todouuid/ent/schema", &gen.Config{Storage: s})
+		graph, err := entc.LoadGraph("./fixtures/todouuid/ent/schema", &gen.Config{Storage: s})
 		require.NoError(t, err)
 		return graph
 	}

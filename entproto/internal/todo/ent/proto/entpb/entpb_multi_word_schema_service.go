@@ -79,8 +79,8 @@ func toProtoMultiWordSchemaList(e []*ent.MultiWordSchema) ([]*MultiWordSchema, e
 
 // Create implements MultiWordSchemaServiceServer.Create
 func (svc *MultiWordSchemaService) Create(ctx context.Context, req *CreateMultiWordSchemaRequest) (*MultiWordSchema, error) {
-	multiwordschema := req.GetMultiWordSchema()
-	m, err := svc.createBuilder(multiwordschema)
+	input := req.GetMultiWordSchema()
+	m, err := svc.createBuilder(input)
 	if err != nil {
 		return nil, err
 	}
@@ -113,9 +113,10 @@ func (svc *MultiWordSchemaService) Get(ctx context.Context, req *GetMultiWordSch
 	case GetMultiWordSchemaRequest_VIEW_UNSPECIFIED, GetMultiWordSchemaRequest_BASIC:
 		get, err = svc.client.MultiWordSchema.Get(ctx, id)
 	case GetMultiWordSchemaRequest_WITH_EDGE_IDS:
-		get, err = svc.client.MultiWordSchema.Query().
-			Where(multiwordschema.ID(id)).
-			Only(ctx)
+		getQuery := svc.client.MultiWordSchema.Query().
+			Where(multiwordschema.Field.ID.EQ(id))
+
+		get, err = getQuery.Only(ctx)
 	default:
 		return nil, status.Error(codes.InvalidArgument, "invalid argument: unknown view")
 	}
@@ -132,11 +133,11 @@ func (svc *MultiWordSchemaService) Get(ctx context.Context, req *GetMultiWordSch
 
 // Update implements MultiWordSchemaServiceServer.Update
 func (svc *MultiWordSchemaService) Update(ctx context.Context, req *UpdateMultiWordSchemaRequest) (*MultiWordSchema, error) {
-	multiwordschema := req.GetMultiWordSchema()
-	multiwordschemaID := int(multiwordschema.GetId())
+	input := req.GetMultiWordSchema()
+	multiwordschemaID := int(input.GetId())
 	m := svc.client.MultiWordSchema.UpdateOneID(multiwordschemaID)
-	multiwordschemaUnit := toEntMultiWordSchema_Unit(multiwordschema.GetUnit())
-	m.SetUnit(multiwordschemaUnit)
+	multiwordschemaUnit := toEntMultiWordSchema_Unit(input.GetUnit())
+	m.With(multiwordschema.Field.Unit.Set(multiwordschemaUnit))
 
 	res, err := m.Save(ctx)
 	switch {
@@ -200,14 +201,14 @@ func (svc *MultiWordSchemaService) List(ctx context.Context, req *ListMultiWordS
 		}
 		pageToken := int(token)
 		listQuery = listQuery.
-			Where(multiwordschema.IDLTE(pageToken))
+			Where(multiwordschema.Field.ID.LTE(pageToken))
 	}
 	switch req.GetView() {
 	case ListMultiWordSchemaRequest_VIEW_UNSPECIFIED, ListMultiWordSchemaRequest_BASIC:
 		entList, err = listQuery.All(ctx)
 	case ListMultiWordSchemaRequest_WITH_EDGE_IDS:
-		entList, err = listQuery.
-			All(ctx)
+
+		entList, err = listQuery.All(ctx)
 	}
 	switch {
 	case err == nil:
@@ -239,9 +240,9 @@ func (svc *MultiWordSchemaService) BatchCreate(ctx context.Context, req *BatchCr
 	}
 	bulk := make([]*ent.MultiWordSchemaCreate, len(requests))
 	for i, req := range requests {
-		multiwordschema := req.GetMultiWordSchema()
+		input := req.GetMultiWordSchema()
 		var err error
-		bulk[i], err = svc.createBuilder(multiwordschema)
+		bulk[i], err = svc.createBuilder(input)
 		if err != nil {
 			return nil, err
 		}
@@ -266,9 +267,9 @@ func (svc *MultiWordSchemaService) BatchCreate(ctx context.Context, req *BatchCr
 
 }
 
-func (svc *MultiWordSchemaService) createBuilder(multiwordschema *MultiWordSchema) (*ent.MultiWordSchemaCreate, error) {
+func (svc *MultiWordSchemaService) createBuilder(input *MultiWordSchema) (*ent.MultiWordSchemaCreate, error) {
 	m := svc.client.MultiWordSchema.Create()
-	multiwordschemaUnit := toEntMultiWordSchema_Unit(multiwordschema.GetUnit())
-	m.SetUnit(multiwordschemaUnit)
+	multiwordschemaUnit := toEntMultiWordSchema_Unit(input.GetUnit())
+	m.With(multiwordschema.Field.Unit.Set(multiwordschemaUnit))
 	return m, nil
 }

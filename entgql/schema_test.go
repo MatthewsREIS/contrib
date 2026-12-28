@@ -29,7 +29,7 @@ func TestEntGQL_buildTypes(t *testing.T) {
 	s, err := gen.NewStorage("sql")
 	require.NoError(t, err)
 
-	graph, err := entc.LoadGraph("./internal/todo/ent/schema", &gen.Config{
+	graph, err := entc.LoadGraph("./fixtures/todo/ent/schema", &gen.Config{
 		Storage: s,
 	})
 	require.NoError(t, err)
@@ -53,7 +53,7 @@ func TestEntGQL_buildTypes_todoplugin_relay(t *testing.T) {
 	s, err := gen.NewStorage("sql")
 	require.NoError(t, err)
 
-	graph, err := entc.LoadGraph("./internal/todo/ent/schema", &gen.Config{
+	graph, err := entc.LoadGraph("./fixtures/todo/ent/schema", &gen.Config{
 		Storage: s,
 	})
 	require.NoError(t, err)
@@ -270,7 +270,7 @@ func TestEntGQL_BuildSplitSchema(t *testing.T) {
 	s, err := gen.NewStorage("sql")
 	require.NoError(t, err)
 
-	graph, err := entc.LoadGraph("./internal/todo/ent/schema", &gen.Config{
+	graph, err := entc.LoadGraph("./fixtures/todo/ent/schema", &gen.Config{
 		Storage: s,
 	})
 	require.NoError(t, err)
@@ -315,7 +315,7 @@ func TestEntGQL_BuildSplitSchema_PreservesSchemaHooks(t *testing.T) {
 	s, err := gen.NewStorage("sql")
 	require.NoError(t, err)
 
-	graph, err := entc.LoadGraph("./internal/todo/ent/schema", &gen.Config{
+	graph, err := entc.LoadGraph("./fixtures/todo/ent/schema", &gen.Config{
 		Storage: s,
 	})
 	require.NoError(t, err)
@@ -363,7 +363,7 @@ func TestEntGQL_SplitSchema_SharedTypesNotInEntities(t *testing.T) {
 	s, err := gen.NewStorage("sql")
 	require.NoError(t, err)
 
-	graph, err := entc.LoadGraph("./internal/todo/ent/schema", &gen.Config{
+	graph, err := entc.LoadGraph("./fixtures/todo/ent/schema", &gen.Config{
 		Storage: s,
 	})
 	require.NoError(t, err)
@@ -418,7 +418,7 @@ func TestEntGQL_generateSplitSchema_Files(t *testing.T) {
 	s, err := gen.NewStorage("sql")
 	require.NoError(t, err)
 
-	graph, err := entc.LoadGraph("./internal/todo/ent/schema", &gen.Config{
+	graph, err := entc.LoadGraph("./fixtures/todo/ent/schema", &gen.Config{
 		Storage: s,
 	})
 	require.NoError(t, err)
@@ -470,7 +470,7 @@ func TestEntGQL_generateSplitSchema_RemovesStaleFiles(t *testing.T) {
 	s, err := gen.NewStorage("sql")
 	require.NoError(t, err)
 
-	graph, err := entc.LoadGraph("./internal/todo/ent/schema", &gen.Config{
+	graph, err := entc.LoadGraph("./fixtures/todo/ent/schema", &gen.Config{
 		Storage: s,
 	})
 	require.NoError(t, err)

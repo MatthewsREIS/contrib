@@ -33,7 +33,7 @@ import (
 // on aliased enum types (e.g. `Status`) that entgql decorates with
 // MarshalGQL/UnmarshalGQL methods.
 //
-// The test runs `go build` against the entgql/internal/todo fixture and asserts
+// The test runs `go build` against the entgql/fixtures/todo fixture and asserts
 // that the Bug 9 diagnostic ("cannot define new methods on non-local type") is
 // present. The test is expected to FAIL today (Task 1 baseline) and SHOULD PASS
 // after Tasks 2-7 of the plan land.
@@ -42,8 +42,8 @@ import (
 // (`entgql/`), so we set Dir to ".." (the contrib repo root) before running
 // `go build`.
 //
-// The build target is `./entgql/internal/todo/ent/...` (the gen layer + its
-// per-entity sub-packages) rather than the broader `./entgql/internal/todo/...`.
+// The build target is `./entgql/fixtures/todo/ent/...` (the gen layer + its
+// per-entity sub-packages) rather than the broader `./entgql/fixtures/todo/...`.
 // The broader target also tries to compile the application-layer resolvers,
 // which currently trip on an unrelated "use of internal package" error after
 // PR 6's split — that error short-circuits the build before any of the Bug 9
@@ -51,7 +51,7 @@ import (
 // Bug 9 lives entirely in the gen layer, so scoping the build there surfaces
 // it cleanly.
 func TestBug9_TodoFixtureBuilds(t *testing.T) {
-	cmd := exec.Command("go", "build", "./entgql/internal/todo/ent/...")
+	cmd := exec.Command("go", "build", "./entgql/fixtures/todo/ent/...")
 	cmd.Dir = ".."
 	out, err := cmd.CombinedOutput()
 	if err != nil {

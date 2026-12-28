@@ -5,145 +5,26 @@ package dependsonskipped
 import (
 	"entgo.io/contrib/entproto/internal/entprototest/ent/predicate"
 	"entgo.io/ent/dialect/sql"
-	"entgo.io/ent/dialect/sql/sqlgraph"
+	"entgo.io/ent/runtime/entfield"
 )
 
-// ID filters vertices based on their ID field.
-func ID(id int) predicate.DependsOnSkipped {
-	return predicate.DependsOnSkipped(sql.FieldEQ(FieldID, id))
+// Field holds typed predicate/order handles for every comparable field of the DependsOnSkipped type.
+var Field = struct {
+	// ID is the handle for the id field.
+	ID entfield.Number[int]
+	// Name is the handle for the "name" field.
+	Name entfield.String[string]
+}{
+	ID:   entfield.NewNumber[int](FieldID, "id"),
+	Name: entfield.NewString[string](FieldName, "name"),
 }
 
-// IDEQ applies the EQ predicate on the ID field.
-func IDEQ(id int) predicate.DependsOnSkipped {
-	return predicate.DependsOnSkipped(sql.FieldEQ(FieldID, id))
-}
-
-// IDNEQ applies the NEQ predicate on the ID field.
-func IDNEQ(id int) predicate.DependsOnSkipped {
-	return predicate.DependsOnSkipped(sql.FieldNEQ(FieldID, id))
-}
-
-// IDIn applies the In predicate on the ID field.
-func IDIn(ids ...int) predicate.DependsOnSkipped {
-	return predicate.DependsOnSkipped(sql.FieldIn(FieldID, ids...))
-}
-
-// IDNotIn applies the NotIn predicate on the ID field.
-func IDNotIn(ids ...int) predicate.DependsOnSkipped {
-	return predicate.DependsOnSkipped(sql.FieldNotIn(FieldID, ids...))
-}
-
-// IDGT applies the GT predicate on the ID field.
-func IDGT(id int) predicate.DependsOnSkipped {
-	return predicate.DependsOnSkipped(sql.FieldGT(FieldID, id))
-}
-
-// IDGTE applies the GTE predicate on the ID field.
-func IDGTE(id int) predicate.DependsOnSkipped {
-	return predicate.DependsOnSkipped(sql.FieldGTE(FieldID, id))
-}
-
-// IDLT applies the LT predicate on the ID field.
-func IDLT(id int) predicate.DependsOnSkipped {
-	return predicate.DependsOnSkipped(sql.FieldLT(FieldID, id))
-}
-
-// IDLTE applies the LTE predicate on the ID field.
-func IDLTE(id int) predicate.DependsOnSkipped {
-	return predicate.DependsOnSkipped(sql.FieldLTE(FieldID, id))
-}
-
-// Name applies equality check predicate on the "name" field. It's identical to NameEQ.
-func Name(v string) predicate.DependsOnSkipped {
-	return predicate.DependsOnSkipped(sql.FieldEQ(FieldName, v))
-}
-
-// NameEQ applies the EQ predicate on the "name" field.
-func NameEQ(v string) predicate.DependsOnSkipped {
-	return predicate.DependsOnSkipped(sql.FieldEQ(FieldName, v))
-}
-
-// NameNEQ applies the NEQ predicate on the "name" field.
-func NameNEQ(v string) predicate.DependsOnSkipped {
-	return predicate.DependsOnSkipped(sql.FieldNEQ(FieldName, v))
-}
-
-// NameIn applies the In predicate on the "name" field.
-func NameIn(vs ...string) predicate.DependsOnSkipped {
-	return predicate.DependsOnSkipped(sql.FieldIn(FieldName, vs...))
-}
-
-// NameNotIn applies the NotIn predicate on the "name" field.
-func NameNotIn(vs ...string) predicate.DependsOnSkipped {
-	return predicate.DependsOnSkipped(sql.FieldNotIn(FieldName, vs...))
-}
-
-// NameGT applies the GT predicate on the "name" field.
-func NameGT(v string) predicate.DependsOnSkipped {
-	return predicate.DependsOnSkipped(sql.FieldGT(FieldName, v))
-}
-
-// NameGTE applies the GTE predicate on the "name" field.
-func NameGTE(v string) predicate.DependsOnSkipped {
-	return predicate.DependsOnSkipped(sql.FieldGTE(FieldName, v))
-}
-
-// NameLT applies the LT predicate on the "name" field.
-func NameLT(v string) predicate.DependsOnSkipped {
-	return predicate.DependsOnSkipped(sql.FieldLT(FieldName, v))
-}
-
-// NameLTE applies the LTE predicate on the "name" field.
-func NameLTE(v string) predicate.DependsOnSkipped {
-	return predicate.DependsOnSkipped(sql.FieldLTE(FieldName, v))
-}
-
-// NameContains applies the Contains predicate on the "name" field.
-func NameContains(v string) predicate.DependsOnSkipped {
-	return predicate.DependsOnSkipped(sql.FieldContains(FieldName, v))
-}
-
-// NameHasPrefix applies the HasPrefix predicate on the "name" field.
-func NameHasPrefix(v string) predicate.DependsOnSkipped {
-	return predicate.DependsOnSkipped(sql.FieldHasPrefix(FieldName, v))
-}
-
-// NameHasSuffix applies the HasSuffix predicate on the "name" field.
-func NameHasSuffix(v string) predicate.DependsOnSkipped {
-	return predicate.DependsOnSkipped(sql.FieldHasSuffix(FieldName, v))
-}
-
-// NameEqualFold applies the EqualFold predicate on the "name" field.
-func NameEqualFold(v string) predicate.DependsOnSkipped {
-	return predicate.DependsOnSkipped(sql.FieldEqualFold(FieldName, v))
-}
-
-// NameContainsFold applies the ContainsFold predicate on the "name" field.
-func NameContainsFold(v string) predicate.DependsOnSkipped {
-	return predicate.DependsOnSkipped(sql.FieldContainsFold(FieldName, v))
-}
-
-// HasSkipped applies the HasEdge predicate on the "skipped" edge.
-func HasSkipped() predicate.DependsOnSkipped {
-	return predicate.DependsOnSkipped(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, SkippedTable, SkippedColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasSkippedWith applies the HasEdge predicate on the "skipped" edge with a given conditions (other predicates).
-func HasSkippedWith(preds ...predicate.ImplicitSkippedMessage) predicate.DependsOnSkipped {
-	return predicate.DependsOnSkipped(func(s *sql.Selector) {
-		step := newSkippedStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
+// Edge holds typed edge handles for every edge of the DependsOnSkipped type.
+var Edge = struct {
+	// Skipped is the handle for the "skipped" edge.
+	Skipped entfield.Edge[predicate.ImplicitSkippedMessage, int]
+}{
+	Skipped: entfield.NewEdge[predicate.ImplicitSkippedMessage, int]("skipped", newSkippedStep),
 }
 
 // And groups predicates with the AND operator between them.

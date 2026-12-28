@@ -23,6 +23,7 @@ import (
 	"time"
 
 	"entgo.io/contrib/entproto"
+	"entgo.io/contrib/entproto/internal/todo/ent/group"
 	"entgo.io/contrib/entproto/internal/todo/ent/user"
 
 	"entgo.io/contrib/entproto/internal/todo/ent"
@@ -40,7 +41,7 @@ func TestUserService_Create(t *testing.T) {
 	defer client.Close()
 	svc := NewUserService(client)
 	ctx := context.Background()
-	group := client.Group.Create().SetName("managers").SaveX(ctx)
+	group := client.Group.Create().With(group.Field.Name.Set("managers")).SaveX(ctx)
 	attachment := client.Attachment.Create().SaveX(ctx)
 	crmID, err := uuid.New().MarshalBinary()
 	require.NoError(t, err)
@@ -103,19 +104,21 @@ func TestUserService_Get(t *testing.T) {
 	svc := NewUserService(client)
 	ctx := context.Background()
 	created := client.User.Create().
-		SetUserName("rotemtam").
-		SetJoined(time.Now()).
-		SetPoints(10).
-		SetExp(1000).
-		SetStatus("pending").
-		SetExternalID(1).
-		SetCrmID(uuid.New()).
-		SetCustomPb(1).
-		SetHeightInCm(170.18).
-		SetAccountBalance(2000.50).
-		SetLabels([]string{"on", "off"}).
-		SetOmitPrefix(user.OmitPrefixBar).
-		SetMimeType(user.MimeTypeSvg).
+		With(
+			user.Field.UserName.Set("rotemtam"),
+			user.Field.Joined.Set(time.Now()),
+			user.Field.Points.Set(10),
+			user.Field.Exp.Set(1000),
+			user.Field.Status.Set("pending"),
+			user.Field.ExternalID.Set(1),
+			user.Field.CrmID.Set(uuid.New()),
+			user.Field.CustomPb.Set(1),
+			user.Field.HeightInCm.Set(170.18),
+			user.Field.AccountBalance.Set(2000.50),
+			user.Field.Labels.Set([]string{"on", "off"}),
+			user.Field.OmitPrefix.Set(user.OmitPrefixBar),
+			user.Field.MimeType.Set(user.MimeTypeSvg),
+		).
 		SaveX(ctx)
 	get, err := svc.Get(ctx, &GetUserRequest{
 		Id: created.ID,
@@ -145,16 +148,18 @@ func TestUserService_Delete(t *testing.T) {
 	svc := NewUserService(client)
 	ctx := context.Background()
 	created := client.User.Create().
-		SetUserName("rotemtam").
-		SetJoined(time.Now()).
-		SetPoints(10).
-		SetExp(1000).
-		SetStatus("pending").
-		SetExternalID(1).
-		SetCrmID(uuid.New()).
-		SetCustomPb(1).
-		SetOmitPrefix(user.OmitPrefixBar).
-		SetMimeType(user.MimeTypeSvg).
+		With(
+			user.Field.UserName.Set("rotemtam"),
+			user.Field.Joined.Set(time.Now()),
+			user.Field.Points.Set(10),
+			user.Field.Exp.Set(1000),
+			user.Field.Status.Set("pending"),
+			user.Field.ExternalID.Set(1),
+			user.Field.CrmID.Set(uuid.New()),
+			user.Field.CustomPb.Set(1),
+			user.Field.OmitPrefix.Set(user.OmitPrefixBar),
+			user.Field.MimeType.Set(user.MimeTypeSvg),
+		).
 		SaveX(ctx)
 	d, err := svc.Delete(ctx, &DeleteUserRequest{
 		Id: created.ID,
@@ -180,24 +185,26 @@ func TestUserService_Update(t *testing.T) {
 	ctx := context.Background()
 	attachment := client.Attachment.Create().SaveX(ctx)
 	created := client.User.Create().
-		SetUserName("rotemtam").
-		SetJoined(time.Now()).
-		SetPoints(10).
-		SetExp(1000).
-		SetStatus("pending").
-		SetExternalID(1).
-		SetCrmID(uuid.New()).
-		SetCustomPb(1).
-		SetHeightInCm(170.18).
-		SetAccountBalance(2000.50).
-		SetLabels(nil).
-		SetOmitPrefix(user.OmitPrefixFoo).
-		SetMimeType(user.MimeTypeSvg).
+		With(
+			user.Field.UserName.Set("rotemtam"),
+			user.Field.Joined.Set(time.Now()),
+			user.Field.Points.Set(10),
+			user.Field.Exp.Set(1000),
+			user.Field.Status.Set("pending"),
+			user.Field.ExternalID.Set(1),
+			user.Field.CrmID.Set(uuid.New()),
+			user.Field.CustomPb.Set(1),
+			user.Field.HeightInCm.Set(170.18),
+			user.Field.AccountBalance.Set(2000.50),
+			user.Field.Labels.Set(nil),
+			user.Field.OmitPrefix.Set(user.OmitPrefixFoo),
+			user.Field.MimeType.Set(user.MimeTypeSvg),
+		).
 		SaveX(ctx)
 
 	attachmentID, err := attachment.ID.MarshalBinary()
 	require.NoError(t, err)
-	group := client.Group.Create().SetName("managers").SaveX(ctx)
+	group := client.Group.Create().With(group.Field.Name.Set("managers")).SaveX(ctx)
 	crmID, err := created.CrmID.MarshalBinary()
 	require.NoError(t, err, "Converting UUID to Bytes: %v", crmID)
 
@@ -242,17 +249,19 @@ func TestUserService_List(t *testing.T) {
 	// Create test entries
 	for i := 0; i < (entproto.MaxPageSize*2)+5; i++ {
 		_ = client.User.Create().
-			SetUserName(fmt.Sprintf("User%d", i)).
-			SetExternalID(i).
-			SetJoined(time.Now()).
-			SetExp(1000).
-			SetPoints(10).
-			SetStatus("pending").
-			SetCrmID(uuid.New()).
-			SetCustomPb(1).
-			SetLabels(nil).
-			SetOmitPrefix(user.OmitPrefixBar).
-			SetMimeType(user.MimeTypeSvg).
+			With(
+				user.Field.UserName.Set(fmt.Sprintf("User%d", i)),
+				user.Field.ExternalID.Set(i),
+				user.Field.Joined.Set(time.Now()),
+				user.Field.Exp.Set(1000),
+				user.Field.Points.Set(10),
+				user.Field.Status.Set("pending"),
+				user.Field.CrmID.Set(uuid.New()),
+				user.Field.CustomPb.Set(1),
+				user.Field.Labels.Set(nil),
+				user.Field.OmitPrefix.Set(user.OmitPrefixBar),
+				user.Field.MimeType.Set(user.MimeTypeSvg),
+			).
 			SaveX(ctx)
 	}
 

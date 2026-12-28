@@ -69,8 +69,8 @@ func toProtoPetList(e []*ent.Pet) ([]*Pet, error) {
 
 // Create implements PetServiceServer.Create
 func (svc *PetService) Create(ctx context.Context, req *CreatePetRequest) (*Pet, error) {
-	pet := req.GetPet()
-	m, err := svc.createBuilder(pet)
+	input := req.GetPet()
+	m, err := svc.createBuilder(input)
 	if err != nil {
 		return nil, err
 	}
@@ -103,15 +103,16 @@ func (svc *PetService) Get(ctx context.Context, req *GetPetRequest) (*Pet, error
 	case GetPetRequest_VIEW_UNSPECIFIED, GetPetRequest_BASIC:
 		get, err = svc.client.Pet.Get(ctx, id)
 	case GetPetRequest_WITH_EDGE_IDS:
-		get, err = svc.client.Pet.Query().
-			Where(pet.ID(id)).
-			WithAttachment(func(query *ent.AttachmentQuery) {
-				query.Select(attachment.FieldID)
-			}).
-			WithOwner(func(query *ent.UserQuery) {
-				query.Select(user.FieldID)
-			}).
-			Only(ctx)
+		getQuery := svc.client.Pet.Query().
+			Where(pet.Field.ID.EQ(id))
+		ent.WithPetAttachment(getQuery, func(query *ent.AttachmentQuery) {
+			query.Select(attachment.FieldID)
+		})
+		ent.WithPetOwner(getQuery, func(query *ent.UserQuery) {
+			query.Select(user.FieldID)
+		})
+
+		get, err = getQuery.Only(ctx)
 	default:
 		return nil, status.Error(codes.InvalidArgument, "invalid argument: unknown view")
 	}
@@ -128,19 +129,19 @@ func (svc *PetService) Get(ctx context.Context, req *GetPetRequest) (*Pet, error
 
 // Update implements PetServiceServer.Update
 func (svc *PetService) Update(ctx context.Context, req *UpdatePetRequest) (*Pet, error) {
-	pet := req.GetPet()
-	petID := int(pet.GetId())
+	input := req.GetPet()
+	petID := int(input.GetId())
 	m := svc.client.Pet.UpdateOneID(petID)
-	for _, item := range pet.GetAttachment() {
+	for _, item := range input.GetAttachment() {
 		var attachment uuid.UUID
 		if err := (&attachment).UnmarshalBinary(item.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "invalid argument: %s", err)
 		}
-		m.AddAttachmentIDs(attachment)
+		m.With(pet.Edge.Attachment.AddIDs(attachment))
 	}
-	if pet.GetOwner() != nil {
-		petOwner := uint32(pet.GetOwner().GetId())
-		m.SetOwnerID(petOwner)
+	if input.GetOwner() != nil {
+		petOwner := uint32(input.GetOwner().GetId())
+		m.With(pet.Edge.Owner.SetID(petOwner))
 	}
 
 	res, err := m.Save(ctx)
@@ -205,20 +206,20 @@ func (svc *PetService) List(ctx context.Context, req *ListPetRequest) (*ListPetR
 		}
 		pageToken := int(token)
 		listQuery = listQuery.
-			Where(pet.IDLTE(pageToken))
+			Where(pet.Field.ID.LTE(pageToken))
 	}
 	switch req.GetView() {
 	case ListPetRequest_VIEW_UNSPECIFIED, ListPetRequest_BASIC:
 		entList, err = listQuery.All(ctx)
 	case ListPetRequest_WITH_EDGE_IDS:
-		entList, err = listQuery.
-			WithAttachment(func(query *ent.AttachmentQuery) {
-				query.Select(attachment.FieldID)
-			}).
-			WithOwner(func(query *ent.UserQuery) {
-				query.Select(user.FieldID)
-			}).
-			All(ctx)
+		ent.WithPetAttachment(listQuery, func(query *ent.AttachmentQuery) {
+			query.Select(attachment.FieldID)
+		})
+		ent.WithPetOwner(listQuery, func(query *ent.UserQuery) {
+			query.Select(user.FieldID)
+		})
+
+		entList, err = listQuery.All(ctx)
 	}
 	switch {
 	case err == nil:
@@ -250,9 +251,9 @@ func (svc *PetService) BatchCreate(ctx context.Context, req *BatchCreatePetsRequ
 	}
 	bulk := make([]*ent.PetCreate, len(requests))
 	for i, req := range requests {
-		pet := req.GetPet()
+		input := req.GetPet()
 		var err error
-		bulk[i], err = svc.createBuilder(pet)
+		bulk[i], err = svc.createBuilder(input)
 		if err != nil {
 			return nil, err
 		}
@@ -277,18 +278,18 @@ func (svc *PetService) BatchCreate(ctx context.Context, req *BatchCreatePetsRequ
 
 }
 
-func (svc *PetService) createBuilder(pet *Pet) (*ent.PetCreate, error) {
+func (svc *PetService) createBuilder(input *Pet) (*ent.PetCreate, error) {
 	m := svc.client.Pet.Create()
-	for _, item := range pet.GetAttachment() {
+	for _, item := range input.GetAttachment() {
 		var attachment uuid.UUID
 		if err := (&attachment).UnmarshalBinary(item.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "invalid argument: %s", err)
 		}
-		m.AddAttachmentIDs(attachment)
+		m.With(pet.Edge.Attachment.AddIDs(attachment))
 	}
-	if pet.GetOwner() != nil {
-		petOwner := uint32(pet.GetOwner().GetId())
-		m.SetOwnerID(petOwner)
+	if input.GetOwner() != nil {
+		petOwner := uint32(input.GetOwner().GetId())
+		m.With(pet.Edge.Owner.SetID(petOwner))
 	}
 	return m, nil
 }

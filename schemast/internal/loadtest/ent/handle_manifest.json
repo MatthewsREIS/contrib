@@ -1,0 +1,8 @@
+{
+	"message": {
+		"fields": {},
+		"edges": {},
+		"importPath": "entgo.io/contrib/schemast/internal/loadtest/ent/message",
+		"setters": {}
+	}
+}

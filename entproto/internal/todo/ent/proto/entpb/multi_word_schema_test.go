@@ -29,7 +29,7 @@ func TestMultiWordSchemaService_Get(t *testing.T) {
 	svc := NewMultiWordSchemaService(client)
 	ctx := context.Background()
 	entry := client.MultiWordSchema.Create().
-		SetUnit(multiwordschema.UnitFt).
+		With(multiwordschema.Field.Unit.Set(multiwordschema.UnitFt)).
 		SaveX(ctx)
 	get, err := svc.Get(ctx, &GetMultiWordSchemaRequest{Id: int64(entry.ID)})
 	require.NoError(t, err)

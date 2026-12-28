@@ -64,7 +64,7 @@ var (
 		"Any":    {reflect.TypeFor[any](): coercer(graphql.UnmarshalAny)},
 		// Not injected by gqlgen, but graphql.Uint64 is the conventional
 		// binding for an app-declared Uint64 scalar -- entgql's own
-		// internal/todo fixture does exactly that -- and the binder resolves
+		// fixtures/todo fixture does exactly that -- and the binder resolves
 		// Marshal<Name>/Unmarshal<Name> from that model string. Uint/Uint32
 		// are deliberately absent: no fixture needs them, and every seeded
 		// name widens the surface where a guessed binding could be wrong.

@@ -6,15 +6,15 @@
     {{- $inputName := .Method.Input.GoIdent.GoName -}}
     {{- $methodName := .Method.GoName -}}
     {{- $reqVar := camel .G.EntType.Name -}}
-    {{ $reqVar }} := req.Get{{ .G.EntType.Name }}()
+    input := req.Get{{ .G.EntType.Name }}()
     {{- if eq .Method.GoName "Create" }}
-        m, err := svc.createBuilder({{ $reqVar }})
+        m, err := svc.createBuilder(input)
         if err != nil {
             return nil, err
         }
     {{- else }}
         {{- $varName := camel (print $reqVar "_" $idField.EntField.Name) -}}
-        {{- $id := print $reqVar ".Get" $idField.PbStructField "() " -}}
+        {{- $id := print "input.Get" $idField.PbStructField "() " -}}
         {{- template "field_to_ent" dict "Field" $idField "VarName" $varName "Ident" $id }}
         m := svc.client.{{ .G.EntType.Name }}.UpdateOneID({{ $varName }})
         {{- template "mutate_helper" . -}}
@@ -38,10 +38,9 @@
 
 {{ define "create_builder_func" }}
     {{- $entType  := .Method.G.EntType.Name -}}
-    {{- $inputVar := camel $entType -}}
     {{- $outputType := printf "%s%s" $entType "Create" -}}
 
-    func (svc *{{ .ServiceName }}) createBuilder({{ $inputVar }} *{{ $entType }}) (*ent.{{ $outputType }}, error) {
+    func (svc *{{ .ServiceName }}) createBuilder(input *{{ $entType }}) (*ent.{{ $outputType }}, error) {
         m := svc.client.{{ $entType }}.Create()
         {{- template "mutate_helper" .Method -}}
         return m, nil
@@ -51,17 +50,18 @@
 {{ define "mutate_helper" }}
     {{- $methodName := .Method.GoName -}}
     {{- $reqVar := camel .G.EntType.Name -}}
+    {{- $entPkg := print (unquote .G.EntPackage.String) "/" .G.EntType.Package -}}
     {{- range .G.FieldMap.Fields }}
         {{- $skipImmutable := and ( eq $methodName "Update" ) .EntField.Immutable -}}
         {{- $skip := or .IsIDField $skipImmutable -}}
         {{- if not $skip }}
             {{- $varName := camel (print $reqVar  "_"  .EntField.Name) -}}
-            {{- $id := print $reqVar ".Get" .PbStructField "() " -}}
+            {{- $id := print "input.Get" .PbStructField "() " -}}
             {{- if .EntField.Optional }}
                 if {{ $id }} != nil {
             {{- end }}
             {{- template "field_to_ent" dict "Field" . "VarName" $varName "Ident" $id }}
-            m.Set{{ .EntField.StructField }}({{ $varName }})
+            m.With({{ qualify $entPkg "Field" }}.{{ .EntField.StructField }}.Set({{ $varName }}))
             {{- if .EntField.Optional }}
                 }
             {{- end }}
@@ -70,18 +70,18 @@
     {{- range .G.FieldMap.Edges }}
         {{- if .EntEdge.Unique }}
             {{- $varName := camel (printf "%s_%s" $reqVar .EntEdge.Name) -}}
-            {{- $id := printf "%s.Get%s().Get%s()" $reqVar .PbStructField .EdgeIDPbStructField  }}
-            {{- $other := printf "%s.Get%s()" $reqVar .PbStructField }}
+            {{- $id := printf "input.Get%s().Get%s()" .PbStructField .EdgeIDPbStructField  }}
+            {{- $other := printf "input.Get%s()" .PbStructField }}
             if {{ $other }} != nil {
                 {{- template "field_to_ent" dict "Field" . "VarName" $varName "Ident" $id }}
-                m.Set{{ .EntEdge.StructField }}ID({{ $varName }})
+                m.With({{ qualify $entPkg "Edge" }}.{{ .EntEdge.StructField }}.SetID({{ $varName }}))
             }
         {{- else }}
-            for _, item := range {{ $reqVar }}.Get{{ .PbStructField }}() {
+            for _, item := range input.Get{{ .PbStructField }}() {
                 {{- $varName  := camel .EntEdge.StructField }}
                 {{- $id := printf "item.Get%s()" .EdgeIDPbStructField }}
                 {{- template "field_to_ent" dict "Field" . "VarName" $varName "Ident" $id }}
-                m.Add{{ singular .EntEdge.StructField }}IDs({{ $varName }})
+                m.With({{ qualify $entPkg "Edge" }}.{{ .EntEdge.StructField }}.AddIDs({{ $varName }}))
             }
         {{- end }}
     {{- end }}

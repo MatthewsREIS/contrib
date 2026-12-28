@@ -17,6 +17,7 @@
 package entgql
 
 import (
+	"bytes"
 	"encoding/base64"
 	"fmt"
 	"io"
@@ -27,8 +28,17 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"github.com/99designs/gqlgen/graphql"
 	"github.com/vmihailenco/msgpack/v5"
 )
+
+// MarshalID returns the GraphQL encoding of an ID whose Go type implements
+// graphql.Marshaler, for graphs that mix ID types.
+func MarshalID(id graphql.Marshaler) string {
+	var buf bytes.Buffer
+	id.MarshalGQL(&buf)
+	return buf.String()
+}
 
 // OrderDirection defines the directions in which to order a list of items.
 type OrderDirection string

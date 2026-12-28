@@ -1,0 +1,14 @@
+{
+	"message": {
+		"fields": {},
+		"edges": {},
+		"importPath": "entgo.io/contrib/schemast/internal/printtest/ent/message",
+		"setters": {}
+	},
+	"user": {
+		"fields": {},
+		"edges": {},
+		"importPath": "entgo.io/contrib/schemast/internal/printtest/ent/user",
+		"setters": {}
+	}
+}

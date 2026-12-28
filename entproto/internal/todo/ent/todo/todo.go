@@ -5,8 +5,9 @@ package todo
 import (
 	"fmt"
 
-	"entgo.io/ent/dialect/sql"
+	"entgo.io/contrib/entproto/internal/todo/ent/internal"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"entgo.io/ent/runtime/entfield"
 )
 
 const (
@@ -61,8 +62,8 @@ func ValidColumn(column string) bool {
 	return false
 }
 
-// Status defines the type for the "status" enum field.
-type Status string
+// Status is an alias for the enum type defined in the internal package.
+type Status = internal.TodoStatus
 
 // StatusPending is the default value of the Status enum.
 const DefaultStatus = StatusPending
@@ -73,10 +74,6 @@ const (
 	StatusInProgress Status = "in_progress"
 	StatusDone       Status = "done"
 )
-
-func (s Status) String() string {
-	return string(s)
-}
 
 // StatusValidator is a validator for the "status" field enum values. It is called by the builders before save.
 func StatusValidator(s Status) error {
@@ -89,29 +86,8 @@ func StatusValidator(s Status) error {
 }
 
 // OrderOption defines the ordering options for the Todo queries.
-type OrderOption func(*sql.Selector)
+type OrderOption = entfield.Order
 
-// ByID orders the results by the id field.
-func ByID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldID, opts...).ToFunc()
-}
-
-// ByTask orders the results by the task field.
-func ByTask(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldTask, opts...).ToFunc()
-}
-
-// ByStatus orders the results by the status field.
-func ByStatus(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldStatus, opts...).ToFunc()
-}
-
-// ByUserField orders the results by user field.
-func ByUserField(field string, opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newUserStep(), sql.OrderByField(field, opts...))
-	}
-}
 func newUserStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),

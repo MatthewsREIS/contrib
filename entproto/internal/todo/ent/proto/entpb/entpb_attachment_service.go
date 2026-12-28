@@ -67,8 +67,8 @@ func toProtoAttachmentList(e []*ent.Attachment) ([]*Attachment, error) {
 
 // Create implements AttachmentServiceServer.Create
 func (svc *AttachmentService) Create(ctx context.Context, req *CreateAttachmentRequest) (*Attachment, error) {
-	attachment := req.GetAttachment()
-	m, err := svc.createBuilder(attachment)
+	input := req.GetAttachment()
+	m, err := svc.createBuilder(input)
 	if err != nil {
 		return nil, err
 	}
@@ -104,15 +104,16 @@ func (svc *AttachmentService) Get(ctx context.Context, req *GetAttachmentRequest
 	case GetAttachmentRequest_VIEW_UNSPECIFIED, GetAttachmentRequest_BASIC:
 		get, err = svc.client.Attachment.Get(ctx, id)
 	case GetAttachmentRequest_WITH_EDGE_IDS:
-		get, err = svc.client.Attachment.Query().
-			Where(attachment.ID(id)).
-			WithRecipients(func(query *ent.UserQuery) {
-				query.Select(user.FieldID)
-			}).
-			WithUser(func(query *ent.UserQuery) {
-				query.Select(user.FieldID)
-			}).
-			Only(ctx)
+		getQuery := svc.client.Attachment.Query().
+			Where(attachment.Field.ID.EQ(id))
+		ent.WithAttachmentRecipients(getQuery, func(query *ent.UserQuery) {
+			query.Select(user.FieldID)
+		})
+		ent.WithAttachmentUser(getQuery, func(query *ent.UserQuery) {
+			query.Select(user.FieldID)
+		})
+
+		get, err = getQuery.Only(ctx)
 	default:
 		return nil, status.Error(codes.InvalidArgument, "invalid argument: unknown view")
 	}
@@ -129,19 +130,19 @@ func (svc *AttachmentService) Get(ctx context.Context, req *GetAttachmentRequest
 
 // Update implements AttachmentServiceServer.Update
 func (svc *AttachmentService) Update(ctx context.Context, req *UpdateAttachmentRequest) (*Attachment, error) {
-	attachment := req.GetAttachment()
+	input := req.GetAttachment()
 	var attachmentID uuid.UUID
-	if err := (&attachmentID).UnmarshalBinary(attachment.GetId()); err != nil {
+	if err := (&attachmentID).UnmarshalBinary(input.GetId()); err != nil {
 		return nil, status.Errorf(codes.InvalidArgument, "invalid argument: %s", err)
 	}
 	m := svc.client.Attachment.UpdateOneID(attachmentID)
-	for _, item := range attachment.GetRecipients() {
+	for _, item := range input.GetRecipients() {
 		recipients := uint32(item.GetId())
-		m.AddRecipientIDs(recipients)
+		m.With(attachment.Edge.Recipients.AddIDs(recipients))
 	}
-	if attachment.GetUser() != nil {
-		attachmentUser := uint32(attachment.GetUser().GetId())
-		m.SetUserID(attachmentUser)
+	if input.GetUser() != nil {
+		attachmentUser := uint32(input.GetUser().GetId())
+		m.With(attachment.Edge.User.SetID(attachmentUser))
 	}
 
 	res, err := m.Save(ctx)
@@ -208,20 +209,20 @@ func (svc *AttachmentService) List(ctx context.Context, req *ListAttachmentReque
 			return nil, status.Errorf(codes.InvalidArgument, "page token is invalid")
 		}
 		listQuery = listQuery.
-			Where(attachment.IDLTE(pageToken))
+			Where(attachment.Field.ID.LTE(pageToken))
 	}
 	switch req.GetView() {
 	case ListAttachmentRequest_VIEW_UNSPECIFIED, ListAttachmentRequest_BASIC:
 		entList, err = listQuery.All(ctx)
 	case ListAttachmentRequest_WITH_EDGE_IDS:
-		entList, err = listQuery.
-			WithRecipients(func(query *ent.UserQuery) {
-				query.Select(user.FieldID)
-			}).
-			WithUser(func(query *ent.UserQuery) {
-				query.Select(user.FieldID)
-			}).
-			All(ctx)
+		ent.WithAttachmentRecipients(listQuery, func(query *ent.UserQuery) {
+			query.Select(user.FieldID)
+		})
+		ent.WithAttachmentUser(listQuery, func(query *ent.UserQuery) {
+			query.Select(user.FieldID)
+		})
+
+		entList, err = listQuery.All(ctx)
 	}
 	switch {
 	case err == nil:
@@ -253,9 +254,9 @@ func (svc *AttachmentService) BatchCreate(ctx context.Context, req *BatchCreateA
 	}
 	bulk := make([]*ent.AttachmentCreate, len(requests))
 	for i, req := range requests {
-		attachment := req.GetAttachment()
+		input := req.GetAttachment()
 		var err error
-		bulk[i], err = svc.createBuilder(attachment)
+		bulk[i], err = svc.createBuilder(input)
 		if err != nil {
 			return nil, err
 		}
@@ -280,15 +281,15 @@ func (svc *AttachmentService) BatchCreate(ctx context.Context, req *BatchCreateA
 
 }
 
-func (svc *AttachmentService) createBuilder(attachment *Attachment) (*ent.AttachmentCreate, error) {
+func (svc *AttachmentService) createBuilder(input *Attachment) (*ent.AttachmentCreate, error) {
 	m := svc.client.Attachment.Create()
-	for _, item := range attachment.GetRecipients() {
+	for _, item := range input.GetRecipients() {
 		recipients := uint32(item.GetId())
-		m.AddRecipientIDs(recipients)
+		m.With(attachment.Edge.Recipients.AddIDs(recipients))
 	}
-	if attachment.GetUser() != nil {
-		attachmentUser := uint32(attachment.GetUser().GetId())
-		m.SetUserID(attachmentUser)
+	if input.GetUser() != nil {
+		attachmentUser := uint32(input.GetUser().GetId())
+		m.With(attachment.Edge.User.SetID(attachmentUser))
 	}
 	return m, nil
 }

@@ -5,52 +5,32 @@ package messagewithints
 import (
 	"entgo.io/contrib/entproto/internal/entprototest/ent/predicate"
 	"entgo.io/ent/dialect/sql"
+	"entgo.io/ent/runtime/entfield"
 )
 
-// ID filters vertices based on their ID field.
-func ID(id int) predicate.MessageWithInts {
-	return predicate.MessageWithInts(sql.FieldEQ(FieldID, id))
+// Field holds typed predicate/order handles for every comparable field of the MessageWithInts type.
+var Field = struct {
+	// ID is the handle for the id field.
+	ID entfield.Number[int]
+	// Int32s is the handle for the "int32s" field.
+	Int32s entfield.JSON[[]int32]
+	// Int64s is the handle for the "int64s" field.
+	Int64s entfield.JSON[[]int64]
+	// Uint32s is the handle for the "uint32s" field.
+	Uint32s entfield.JSON[[]uint32]
+	// Uint64s is the handle for the "uint64s" field.
+	Uint64s entfield.JSON[[]uint64]
+}{
+	ID:      entfield.NewNumber[int](FieldID, "id"),
+	Int32s:  entfield.NewJSON[[]int32]("int32s"),
+	Int64s:  entfield.NewJSON[[]int64]("int64s"),
+	Uint32s: entfield.NewJSON[[]uint32]("uint32s"),
+	Uint64s: entfield.NewJSON[[]uint64]("uint64s"),
 }
 
-// IDEQ applies the EQ predicate on the ID field.
-func IDEQ(id int) predicate.MessageWithInts {
-	return predicate.MessageWithInts(sql.FieldEQ(FieldID, id))
-}
-
-// IDNEQ applies the NEQ predicate on the ID field.
-func IDNEQ(id int) predicate.MessageWithInts {
-	return predicate.MessageWithInts(sql.FieldNEQ(FieldID, id))
-}
-
-// IDIn applies the In predicate on the ID field.
-func IDIn(ids ...int) predicate.MessageWithInts {
-	return predicate.MessageWithInts(sql.FieldIn(FieldID, ids...))
-}
-
-// IDNotIn applies the NotIn predicate on the ID field.
-func IDNotIn(ids ...int) predicate.MessageWithInts {
-	return predicate.MessageWithInts(sql.FieldNotIn(FieldID, ids...))
-}
-
-// IDGT applies the GT predicate on the ID field.
-func IDGT(id int) predicate.MessageWithInts {
-	return predicate.MessageWithInts(sql.FieldGT(FieldID, id))
-}
-
-// IDGTE applies the GTE predicate on the ID field.
-func IDGTE(id int) predicate.MessageWithInts {
-	return predicate.MessageWithInts(sql.FieldGTE(FieldID, id))
-}
-
-// IDLT applies the LT predicate on the ID field.
-func IDLT(id int) predicate.MessageWithInts {
-	return predicate.MessageWithInts(sql.FieldLT(FieldID, id))
-}
-
-// IDLTE applies the LTE predicate on the ID field.
-func IDLTE(id int) predicate.MessageWithInts {
-	return predicate.MessageWithInts(sql.FieldLTE(FieldID, id))
-}
+// Edge holds typed edge handles for every edge of the MessageWithInts type.
+var Edge = struct {
+}{}
 
 // And groups predicates with the AND operator between them.
 func And(predicates ...predicate.MessageWithInts) predicate.MessageWithInts {

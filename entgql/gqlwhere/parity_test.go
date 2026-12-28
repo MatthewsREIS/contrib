@@ -21,19 +21,19 @@ import (
 	"testing"
 	"time"
 
-	"entgo.io/contrib/entgql/internal/todo/ent/schema/durationgql"
+	"entgo.io/contrib/entgql/fixtures/todo/ent/schema/durationgql"
 	"github.com/99designs/gqlgen/graphql"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 )
 
 // parityDurationInput mirrors, field for field and tag for tag, the Duration
-// predicate that where_input.tmpl emits for entgql/internal/todo's Category
-// entity (see entgql/internal/todo/ent/gql_where_input_category.go). The
+// predicate that where_input.tmpl emits for entgql/fixtures/todo's Category
+// entity (see entgql/fixtures/todo/ent/gql_where_input_category.go). The
 // tags are asserted against the real generator by
-// TestGeneratedInputDecoderHooks in entgql/internal/todo. The GraphQL type of
+// TestGeneratedInputDecoderHooks in entgql/fixtures/todo. The GraphQL type of
 // that field is the custom scalar Duration, which
-// entgql/internal/todo/gqlgen.yml binds to durationgql (a package of
+// entgql/fixtures/todo/gqlgen.yml binds to durationgql (a package of
 // Marshal/Unmarshal *functions*), so gqlgen generates
 // unmarshalODuration2timeᚐDuration -> durationgql.UnmarshalDuration for it.
 type parityDurationInput struct {
