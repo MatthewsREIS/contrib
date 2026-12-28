@@ -108,7 +108,7 @@ func noderOf[T Noder, Q any](
 // to. whereIn, like where above, is expected to already have the ids bound
 // via closure. collectAll is nil when the schema has no collection template.
 // key extracts the uuid.UUID to fan out on: node.ID normally, or
-// entgql.MarshalID(&node.ID) for mixed-id entities whose native id type differs from
+// entgql.MarshalID(node.ID.MarshalGQL) for mixed-id entities whose native id type differs from
 // uuid.UUID.
 func nodersOf[T Noder, Q any](
 	ctx context.Context,

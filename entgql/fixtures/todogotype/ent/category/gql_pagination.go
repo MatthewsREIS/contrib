@@ -104,7 +104,7 @@ var CategoryOps = &gqlpage.Ops[CategoryQuery, Category, string]{
 	Fields:          func(q *CategoryQuery) []string { return q.Ctx.Fields },
 	AppendField:     func(q *CategoryQuery, f string) { q.Ctx.AppendFieldOnce(f) },
 	ClearFields:     func(q *CategoryQuery) { q.Ctx.Fields = nil },
-	ID:              func(_m *Category) string { return entgql.MarshalID(&_m.ID) },
+	ID:              func(_m *Category) string { return entgql.MarshalID(_m.ID.MarshalGQL) },
 	Default:         DefaultCategoryOrder,
 	MultiOrder:      true,
 	MaxPageSize:     0,

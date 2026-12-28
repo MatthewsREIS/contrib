@@ -799,3 +799,16 @@ func (s *todoTestSuite) TestQueryJSONFields() {
 	s.Require().Equal(cat.Text, rsp.Node.Text)
 	s.Require().Equal(cat.Strings, rsp.Node.Strings)
 }
+
+func (s *todoTestSuite) TestUseEnumNames() {
+	cat := s.ent.Category.Create().With(category.Field.Text.Set("t"), category.Field.Status.Set(category.StatusDisabled)).SaveX(context.Background())
+	var rsp struct{ Node struct{ Status string } }
+	err := s.Post(`query node($id: ID!) { node(id: $id) { ... on Category { status } } }`, &rsp, client.Var("id", cat.ID))
+	s.Require().NoError(err)
+	s.Require().Equal("Disabled", rsp.Node.Status)
+
+	var status category.Status
+	s.Require().NoError(status.UnmarshalGQL("Disabled"))
+	s.Require().Equal(category.StatusDisabled, status)
+	s.Require().EqualError(status.UnmarshalGQL("DISABLED"), "DISABLED is not a valid Status")
+}

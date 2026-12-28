@@ -64,7 +64,7 @@ func categoryNoders(ctx context.Context, c *Client, ids []string, idmap map[stri
 		},
 		CategoryQueryCollectFields,
 		(*CategoryQuery).All,
-		func(n *Category) string { return entgql.MarshalID(&n.ID) },
+		func(n *Category) string { return entgql.MarshalID(n.ID.MarshalGQL) },
 		categoryImplementors,
 	)
 }

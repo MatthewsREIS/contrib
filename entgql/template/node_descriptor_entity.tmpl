@@ -44,7 +44,7 @@ func init() {
 // {{ $node.Name }}Node returns the Node representation of a {{ $node.Name }}.
 func {{ $node.Name }}Node({{ $receiver }} *{{ $node.Name }}, ctx context.Context) (node *Node, err error) {
 	node = &Node{
-		ID: {{ if $marshalID }}entgql.MarshalID(&{{ $receiver }}.ID){{ else }}{{ $receiver }}.ID{{ end }},
+		ID: {{ if $marshalID }}entgql.MarshalID({{ $receiver }}.ID.MarshalGQL){{ else }}{{ $receiver }}.ID{{ end }},
 		Type: "{{ $node.Name }}",
 		Fields: make([]*Field, {{ len $fields }}),
 		Edges: make([]*Edge, {{ len $edges }}),

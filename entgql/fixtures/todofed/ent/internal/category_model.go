@@ -132,9 +132,19 @@ func (_m *Category) String() string {
 // IsEntity implement fedruntime.Entity
 func (_m Category) IsEntity() {}
 
+var categoryStatusGqlEnumToTypeMap = map[string]CategoryStatus{
+	"Enabled":  "ENABLED",
+	"Disabled": "DISABLED",
+}
+
+var categoryStatusTypeToGqlEnum = map[CategoryStatus]string{
+	"ENABLED":  "Enabled",
+	"DISABLED": "Disabled",
+}
+
 // MarshalGQL implements graphql.Marshaler interface.
 func (e CategoryStatus) MarshalGQL(w io.Writer) {
-	io.WriteString(w, strconv.Quote(e.String()))
+	io.WriteString(w, strconv.Quote(categoryStatusTypeToGqlEnum[e]))
 }
 
 // UnmarshalGQL implements graphql.Unmarshaler interface.
@@ -143,12 +153,11 @@ func (e *CategoryStatus) UnmarshalGQL(val interface{}) error {
 	if !ok {
 		return fmt.Errorf("enum %T must be a string", val)
 	}
-	*e = CategoryStatus(str)
-	switch *e {
-	case "ENABLED", "DISABLED":
-	default:
+	v, ok := categoryStatusGqlEnumToTypeMap[str]
+	if !ok {
 		return fmt.Errorf("%s is not a valid Status", str)
 	}
+	*e = v
 	return nil
 }
 

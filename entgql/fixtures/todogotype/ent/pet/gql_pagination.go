@@ -77,7 +77,7 @@ var PetOps = &gqlpage.Ops[PetQuery, Pet, string]{
 	Fields:      func(q *PetQuery) []string { return q.Ctx.Fields },
 	AppendField: func(q *PetQuery, f string) { q.Ctx.AppendFieldOnce(f) },
 	ClearFields: func(q *PetQuery) { q.Ctx.Fields = nil },
-	ID:          func(_m *Pet) string { return entgql.MarshalID(&_m.ID) },
+	ID:          func(_m *Pet) string { return entgql.MarshalID(_m.ID.MarshalGQL) },
 	Default:     DefaultPetOrder,
 	MultiOrder:  false,
 	MaxPageSize: 0,

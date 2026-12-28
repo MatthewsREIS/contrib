@@ -15,6 +15,7 @@ import (
 
 	"entgo.io/contrib/entgql"
 	"entgo.io/contrib/entgql/fixtures/todofed/ent"
+	"entgo.io/contrib/entgql/fixtures/todofed/ent/category"
 	"entgo.io/contrib/entgql/fixtures/todofed/ent/schema/schematype"
 	"entgo.io/contrib/entgql/fixtures/todofed/ent/todo"
 	"entgo.io/contrib/entgql/gqlpage"
@@ -47,6 +48,7 @@ type DirectiveRoot struct {
 type ComplexityRoot struct {
 	Category struct {
 		ID      func(childComplexity int) int
+		Status  func(childComplexity int) int
 		Strings func(childComplexity int) int
 		Text    func(childComplexity int) int
 	}
@@ -144,6 +146,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Category.ID(childComplexity), true
+	case "Category.status":
+		if e.ComplexityRoot.Category.Status == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Category.Status(childComplexity), true
 	case "Category.strings":
 		if e.ComplexityRoot.Category.Strings == nil {
 			break
@@ -496,6 +504,8 @@ func (ec *executionContext) childFields_Category(ctx context.Context, field grap
 		return ec.fieldContext_Category_id(ctx, field)
 	case "text":
 		return ec.fieldContext_Category_text(ctx, field)
+	case "status":
+		return ec.fieldContext_Category_status(ctx, field)
 	case "strings":
 		return ec.fieldContext_Category_strings(ctx, field)
 	}
@@ -922,6 +932,29 @@ func (ec *executionContext) _Category_text(ctx context.Context, field graphql.Co
 }
 func (ec *executionContext) fieldContext_Category_text(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	return graphql.NewScalarFieldContext("Category", field, false, false, errors.New("field of type String does not have child fields"))
+}
+
+func (ec *executionContext) _Category_status(ctx context.Context, field graphql.CollectedField, obj *ent.Category) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Category_status(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Status, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v category.Status) graphql.Marshaler {
+			return ec.marshalNCategoryStatus2entgoᚗioᚋcontribᚋentgqlᚋfixturesᚋtodofedᚋentᚋcategoryᚐStatus(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Category_status(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Category", field, false, false, errors.New("field of type CategoryStatus does not have child fields"))
 }
 
 func (ec *executionContext) _Category_strings(ctx context.Context, field graphql.CollectedField, obj *ent.Category) (ret graphql.Marshaler) {
@@ -3105,6 +3138,11 @@ func (ec *executionContext) _Category(ctx context.Context, sel ast.SelectionSet,
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "status":
+			out.Values[i] = ec._Category_status(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "strings":
 			out.Values[i] = ec._Category_strings(ctx, field, obj)
 		default:
@@ -4115,6 +4153,16 @@ func (ec *executionContext) marshalNBoolean2bool(ctx context.Context, sel ast.Se
 		}
 	}
 	return res
+}
+
+func (ec *executionContext) unmarshalNCategoryStatus2entgoᚗioᚋcontribᚋentgqlᚋfixturesᚋtodofedᚋentᚋcategoryᚐStatus(ctx context.Context, v any) (category.Status, error) {
+	var res category.Status
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNCategoryStatus2entgoᚗioᚋcontribᚋentgqlᚋfixturesᚋtodofedᚋentᚋcategoryᚐStatus(ctx context.Context, sel ast.SelectionSet, v category.Status) graphql.Marshaler {
+	return v
 }
 
 func (ec *executionContext) unmarshalNCursor2entgoᚗioᚋcontribᚋentgqlᚐCursor(ctx context.Context, v any) (entgql.Cursor[int], error) {

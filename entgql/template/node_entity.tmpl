@@ -80,7 +80,7 @@ func {{ camel $node.Name }}Noders(ctx context.Context, c *Client, ids []{{ $idTy
 		},
 		{{ if $.HasCollectionTemplate }}{{ $node.QueryName }}CollectFields{{ else }}nil{{ end }},
 		(*{{ $node.QueryName }}).All,
-		func(n *{{ $node.Name }}) {{ $idType }} { return {{ if $marshalID }}entgql.MarshalID(&n.ID){{ else }}n.ID{{ end }} },
+		func(n *{{ $node.Name }}) {{ $idType }} { return {{ if $marshalID }}entgql.MarshalID(n.ID.MarshalGQL){{ else }}n.ID{{ end }} },
 		{{ nodeImplementorsVar $node }},
 	)
 }

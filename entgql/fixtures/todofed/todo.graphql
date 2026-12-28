@@ -11,8 +11,8 @@ input CategoryConfigInput {
 }
 
 enum CategoryStatus {
-  ENABLED
-  DISABLED
+  Enabled
+  Disabled
 }
 
 enum Status {
@@ -38,6 +38,7 @@ type Todo implements Node @key(fields: "id") {
 type Category implements Node {
   id: ID!
   text: String!
+  status: CategoryStatus!
   strings: [String]
 }
 

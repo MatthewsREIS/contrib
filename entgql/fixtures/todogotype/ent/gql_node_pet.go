@@ -64,7 +64,7 @@ func petNoders(ctx context.Context, c *Client, ids []string, idmap map[string][]
 		},
 		PetQueryCollectFields,
 		(*PetQuery).All,
-		func(n *Pet) string { return entgql.MarshalID(&n.ID) },
+		func(n *Pet) string { return entgql.MarshalID(n.ID.MarshalGQL) },
 		petImplementors,
 	)
 }
