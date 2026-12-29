@@ -735,9 +735,9 @@ func TestToEdge_UsesGivenOrderOrFallsBackToDefault(t *testing.T) {
 // string while the model's own ID field keeps its native type, and the
 // generated Ops.ID calls entgql.MarshalID. These tests instantiate exactly that
 // shape -- ID type param string over a uuid.UUID ID field -- which is what
-// the fixture graphs (todogotype, todopulid) generate. Every cursor below
-// panicked before the fix, because the cursor was built by reflecting on the
-// raw ID struct field and asserting it to the ID type param.
+// the todogotype fixture graph generates. A cursor built by reflecting on the
+// raw ID struct field and asserting it to the ID type param panics on that
+// shape, so every cursor below guards against it.
 
 func newMixedIDOps(multiOrder bool, def *gqlpage.Order[fakeEntity, string]) *gqlpage.Ops[fakeQuery, fakeEntity, string] {
 	return &gqlpage.Ops[fakeQuery, fakeEntity, string]{
