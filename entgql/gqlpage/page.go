@@ -404,7 +404,7 @@ func (p *Pager[Q, T, ID]) OrderExpr(q *Q) sql.Querier {
 		nullsDirection = nullsDirection.Reverse()
 	}
 	if p.ops.isEdgeTerm(order.Field.Column()) {
-		q = p.ops.Order(q, order.Field.Term(direction.OrderTermOption(), nullsDirection.OrderTermOption()))
+		p.ops.Order(q, order.Field.Term(direction.OrderTermOption(), nullsDirection.OrderTermOption()))
 	} else if len(p.ops.Fields(q)) > 0 {
 		p.ops.AppendField(q, order.Field.Column())
 	}

@@ -31,10 +31,10 @@ package gqlcollect
 import (
 	"context"
 	"fmt"
+	"slices"
 	"sync"
 
 	"github.com/99designs/gqlgen/graphql"
-	"github.com/vektah/gqlparser/v2/ast"
 )
 
 // CollectFn is the signature of a generated per-entity collectField helper.
@@ -176,8 +176,7 @@ func mergeUniqueAliases(spec *Spec, fields []graphql.CollectedField) []graphql.C
 			merged = append(merged, field)
 			continue
 		}
-		union := append(ast.SelectionSet(nil), merged[at].Selections...)
-		merged[at].Selections = append(union, field.Selections...)
+		merged[at].Selections = slices.Concat(merged[at].Selections, field.Selections)
 	}
 	return merged
 }

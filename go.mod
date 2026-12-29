@@ -30,7 +30,7 @@ require (
 	google.golang.org/protobuf v1.36.5
 )
 
-replace entgo.io/ent => github.com/MatthewsREIS/ent v0.0.0-20260222202802-528a6080deb9
+replace entgo.io/ent => github.com/MatthewsREIS/ent v0.0.0-20261221224104-29fe8f607256
 
 require github.com/golang/protobuf v1.5.4 // indirect
 

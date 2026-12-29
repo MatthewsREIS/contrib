@@ -81,7 +81,7 @@ func (f OrderField[T, ID]) String() string { return f.gql }
 
 // MarshalGQL implements graphql.Marshaler.
 func (f OrderField[T, ID]) MarshalGQL(w io.Writer) {
-	io.WriteString(w, strconv.Quote(f.String()))
+	_, _ = io.WriteString(w, strconv.Quote(f.String()))
 }
 
 // UnmarshalGQL implements graphql.Unmarshaler, resolving v against the

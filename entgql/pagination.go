@@ -375,7 +375,7 @@ func multiPredicate[T any](cursor *Cursor[T], opts *MultiCursorsOptions) (func(*
 				}
 			}
 			if opts.NullsDirections[i] == "" {
-    		opts.NullsDirections[i] = NullsLast
+				opts.NullsDirections[i] = NullsLast
 			}
 			// Rows tied on this column, nulls included, are left to the next terms, which end with the ID.
 			nullsLast := opts.NullsDirections[i] == NullsLast
