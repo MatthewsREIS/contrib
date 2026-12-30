@@ -48,6 +48,16 @@ jobs:
           go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.28.0
           go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.2.0
           go install ./entproto/cmd/protoc-gen-entgrpc ./entproto/cmd/protoc-gen-ent
+      # A file no generator emits any more survives regeneration untouched, so
+      # the diff check below cannot see it. The appended blank line stays in such
+      # a file and is overwritten in every other. Excluded: hand-maintained
+      # files that carry a "Code generated" header.
+      - name: Mark generated files
+        run: |
+          {
+            git grep -lE '^// Code generated .*DO NOT EDIT' -- '*.go' '*.proto' ':!entgql/mocks' ':!entgql/pagination.go'
+            git ls-files '*/handle_manifest.json' '*/openapi.json' '*/ent.graphql'
+          } | while IFS= read -r file; do echo >> "$file"; done
       - name: Run go generate
         run: go generate ./...
       - name: Run go mod tidy
