@@ -3,89 +3,12 @@
 package ent
 
 import (
-	"fmt"
-	"strings"
-
-	"entgo.io/contrib/entproto/internal/entprototest/ent/twomethodservice"
-	"entgo.io/ent"
-	"entgo.io/ent/dialect/sql"
+	"entgo.io/contrib/entproto/internal/entprototest/ent/internal"
 )
 
-// TwoMethodService is the model entity for the TwoMethodService schema.
-type TwoMethodService struct {
-	config
-	// ID of the ent.
-	ID           int `json:"id,omitempty"`
-	selectValues sql.SelectValues
-}
-
-// scanValues returns the types for scanning values from sql.Rows.
-func (*TwoMethodService) scanValues(columns []string) ([]any, error) {
-	values := make([]any, len(columns))
-	for i := range columns {
-		switch columns[i] {
-		case twomethodservice.FieldID:
-			values[i] = new(sql.NullInt64)
-		default:
-			values[i] = new(sql.UnknownType)
-		}
-	}
-	return values, nil
-}
-
-// assignValues assigns the values that were returned from sql.Rows (after scanning)
-// to the TwoMethodService fields.
-func (tms *TwoMethodService) assignValues(columns []string, values []any) error {
-	if m, n := len(values), len(columns); m < n {
-		return fmt.Errorf("mismatch number of scan values: %d != %d", m, n)
-	}
-	for i := range columns {
-		switch columns[i] {
-		case twomethodservice.FieldID:
-			value, ok := values[i].(*sql.NullInt64)
-			if !ok {
-				return fmt.Errorf("unexpected type %T for field id", value)
-			}
-			tms.ID = int(value.Int64)
-		default:
-			tms.selectValues.Set(columns[i], values[i])
-		}
-	}
-	return nil
-}
-
-// Value returns the ent.Value that was dynamically selected and assigned to the TwoMethodService.
-// This includes values selected through modifiers, order, etc.
-func (tms *TwoMethodService) Value(name string) (ent.Value, error) {
-	return tms.selectValues.Get(name)
-}
-
-// Update returns a builder for updating this TwoMethodService.
-// Note that you need to call TwoMethodService.Unwrap() before calling this method if this TwoMethodService
-// was returned from a transaction, and the transaction was committed or rolled back.
-func (tms *TwoMethodService) Update() *TwoMethodServiceUpdateOne {
-	return NewTwoMethodServiceClient(tms.config).UpdateOne(tms)
-}
-
-// Unwrap unwraps the TwoMethodService entity that was returned from a transaction after it was closed,
-// so that all future queries will be executed through the driver which created the transaction.
-func (tms *TwoMethodService) Unwrap() *TwoMethodService {
-	_tx, ok := tms.config.driver.(*txDriver)
-	if !ok {
-		panic("ent: TwoMethodService is not a transactional entity")
-	}
-	tms.config.driver = _tx.drv
-	return tms
-}
-
-// String implements the fmt.Stringer.
-func (tms *TwoMethodService) String() string {
-	var builder strings.Builder
-	builder.WriteString("TwoMethodService(")
-	builder.WriteString(fmt.Sprintf("id=%v", tms.ID))
-	builder.WriteByte(')')
-	return builder.String()
-}
-
-// TwoMethodServices is a parsable slice of TwoMethodService.
-type TwoMethodServices []*TwoMethodService
+// Model type aliases from internal.
+// Guardrail: aliasing is one-way (root -> internal), and methods belong to the type definition site.
+// Do not attach root-only methods to alias models; add model methods on internal types instead.
+// Keep the internal package free of root query/client imports to avoid import cycles.
+type TwoMethodService = internal.TwoMethodService
+type TwoMethodServices = internal.TwoMethodServices

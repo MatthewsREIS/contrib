@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"entgo.io/contrib/entproto/internal/todo/ent/enttest"
+	"entgo.io/contrib/entproto/internal/todo/ent/nilexample"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/types/known/timestamppb"
 	"google.golang.org/protobuf/types/known/wrapperspb"
@@ -31,8 +32,10 @@ func TestNilExampleService_Get(t *testing.T) {
 	svc := NewNilExampleService(client)
 	ctx := context.Background()
 	nex := client.NilExample.Create().
-		SetStrNil("str").
-		SetTimeNil(time.Now()).
+		With(
+			nilexample.Field.StrNil.Set("str"),
+			nilexample.Field.TimeNil.Set(time.Now()),
+		).
 		SaveX(ctx)
 	get, err := svc.Get(ctx, &GetNilExampleRequest{Id: int64(nex.ID)})
 	require.NoError(t, err)

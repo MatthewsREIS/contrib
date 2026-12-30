@@ -17,6 +17,7 @@
 package entgql
 
 import (
+	"bytes"
 	"encoding/base64"
 	"fmt"
 	"io"
@@ -29,6 +30,15 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/vmihailenco/msgpack/v5"
 )
+
+// MarshalID returns the GraphQL encoding of an ID, for graphs that mix ID
+// types. It takes the ID's MarshalGQL method, not the ID, so that value and
+// pointer ID types share one call form in the templates.
+func MarshalID(marshalGQL func(io.Writer)) string {
+	var buf bytes.Buffer
+	marshalGQL(&buf)
+	return buf.String()
+}
 
 // OrderDirection defines the directions in which to order a list of items.
 type OrderDirection string

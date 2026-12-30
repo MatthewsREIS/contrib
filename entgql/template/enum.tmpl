@@ -11,28 +11,51 @@ in the LICENSE file in the root directory of this source tree.
 {{ end }}
 
 {{ define "meta/additional/graphql-enum" }}
-
 {{ range $f := $.EnumFields }}
-	{{ $enum := trimPackage $f.Type.String $.Package -}}
-	{{ $useEnumNames := $f.Annotations.EntGQL.UseEnumNames -}}
+	{{- if $f.HasGoType }}
+		{{ $enum := trimPackage $f.Type.String $.Package -}}
+		var (
+			// {{ $enum }} must implement graphql.Marshaler.
+			 _ graphql.Marshaler = (*{{ $enum }})(nil)
+			// {{ $enum }} must implement graphql.Unmarshaler.
+			 _ graphql.Unmarshaler = (*{{ $enum }})(nil)
+		)
+	{{- end }}
+{{ end }}
+{{ end }}
+
+{{ define "model/import/additional/graphql-enum" }}
+	"fmt"
+	"io"
+	"strconv"
+{{ end }}
+
+{{/* Methods must be declared next to the enum type itself, which ent places in the internal package. */}}
+{{ define "model/additional/graphql-enum" }}
+{{ range $f := $.EnumFields }}
 	{{- if not $f.HasGoType }}
+		{{ $name := trimPackage $f.Type.String $.Package -}}
+		{{ $enum := print $.Name $name -}}
+		{{ $useEnumNames := $f.Annotations.EntGQL.UseEnumNames -}}
+		{{ $prefix := print (camel $.Name) $f.StructField -}}
 		{{- if $useEnumNames }}
-			var {{ $f.Name }}GqlEnumToTypeMap = map[string]{{ $enum }} {
+			var {{ $prefix }}GqlEnumToTypeMap = map[string]{{ $enum }} {
 			{{- range $e := $f.Enums }}
-				"{{ trimPrefix $e.Name $f.StructField }}": {{ $e.Name }},
+				{{ quote (trimPrefix $e.Name $f.StructField) }}: {{ quote $e.Value }},
 			{{- end }}
 			}
 
-			var {{ $f.Name }}TypeToGqlEnum = map[{{ $enum }}]string {
+			var {{ $prefix }}TypeToGqlEnum = map[{{ $enum }}]string {
 			{{- range $e := $f.Enums }}
-				{{ $e.Name }}: "{{ trimPrefix $e.Name $f.StructField }}",
+				{{ quote $e.Value }}: {{ quote (trimPrefix $e.Name $f.StructField) }},
 			{{- end }}
 			}
 		{{- end }}
+
 		// MarshalGQL implements graphql.Marshaler interface.
 		func (e {{ $enum }}) MarshalGQL(w io.Writer) {
 			{{- if $useEnumNames }}
-			io.WriteString(w, strconv.Quote({{ $f.Name }}TypeToGqlEnum[e]))
+			io.WriteString(w, strconv.Quote({{ $prefix }}TypeToGqlEnum[e]))
 			{{- else }}
 			io.WriteString(w, strconv.Quote(e.String()))
 			{{- end }}
@@ -45,26 +68,21 @@ in the LICENSE file in the root directory of this source tree.
 				return fmt.Errorf("enum %T must be a string", val)
 			}
 			{{- if $useEnumNames }}
-			{{ $f.Name }}, ok := {{ $f.Name }}GqlEnumToTypeMap[str]
+			v, ok := {{ $prefix }}GqlEnumToTypeMap[str]
 			if !ok {
-				return fmt.Errorf("%s is not a valid {{ $enum }}", str)
+				return fmt.Errorf("%s is not a valid {{ $name }}", str)
 			}
-			*e = {{ $f.Name }}
+			*e = v
 			{{- else }}
 			*e = {{ $enum }}(str)
-			{{- end }}
-			if err := {{ $f.Validator }}(*e); err != nil {
-				return fmt.Errorf("%s is not a valid {{ $enum }}", str)
+			switch *e {
+			case {{ range $i, $e := $f.Enums }}{{ if $i }}, {{ end }}{{ quote $e.Value }}{{ end }}:
+			default:
+				return fmt.Errorf("%s is not a valid {{ $name }}", str)
 			}
+			{{- end }}
 			return nil
 		}
-	{{- else }}
-		var (
-			// {{ $enum }} must implement graphql.Marshaler.
-			 _ graphql.Marshaler = (*{{ $enum }})(nil)
-			// {{ $enum }} must implement graphql.Unmarshaler.
-			 _ graphql.Unmarshaler = (*{{ $enum }})(nil)
-		)
 	{{- end }}
 {{ end }}
 {{ end }}

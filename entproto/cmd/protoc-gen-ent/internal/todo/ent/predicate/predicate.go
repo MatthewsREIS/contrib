@@ -7,13 +7,13 @@ import (
 )
 
 // Attachment is the predicate function for attachment builders.
-type Attachment func(*sql.Selector)
+type Attachment = func(*sql.Selector)
 
 // File is the predicate function for file builders.
-type File func(*sql.Selector)
+type File = func(*sql.Selector)
 
 // Task is the predicate function for task builders.
-type Task func(*sql.Selector)
+type Task = func(*sql.Selector)
 
 // User is the predicate function for user builders.
-type User func(*sql.Selector)
+type User = func(*sql.Selector)

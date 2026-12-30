@@ -21,6 +21,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -32,7 +33,6 @@ import (
 	"github.com/99designs/gqlgen/graphql"
 	"github.com/samber/lo"
 	"github.com/vektah/gqlparser/v2/ast"
-	"golang.org/x/exp/slices"
 )
 
 var (
@@ -661,7 +661,17 @@ func safeOps(f *gen.Field) []gen.Op {
 		return ops.([]gen.Op)
 	}
 
-	ops := append([]gen.Op(nil), f.Ops()...)
+	ops := slices.Clone(f.Ops())
+	if f.IsEdgeField() {
+		// entfield.EdgeField has no substring or case-folding predicates.
+		ops = slices.DeleteFunc(ops, func(op gen.Op) bool {
+			switch op {
+			case gen.Contains, gen.HasPrefix, gen.HasSuffix, gen.EqualFold, gen.ContainsFold:
+				return true
+			}
+			return false
+		})
+	}
 	fieldOpsCache.Store(f, ops)
 	return ops
 }

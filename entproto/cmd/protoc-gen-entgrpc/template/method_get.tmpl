@@ -12,15 +12,15 @@
         case {{ $inputName }}_VIEW_UNSPECIFIED, {{ $inputName }}_BASIC:
             get, err = svc.client.{{ .G.EntType.Name }}.Get(ctx, {{ $varName }})
         case {{ $inputName }}_WITH_EDGE_IDS:
-            get, err = svc.client.{{ .G.EntType.Name }}.Query().
-            Where({{ qualify (print (unquote .G.EntPackage.String) "/" .G.EntType.Package) "ID" }}({{ $varName }})).
+            getQuery := svc.client.{{ .G.EntType.Name }}.Query().
+            Where({{ qualify (print (unquote .G.EntPackage.String) "/" .G.EntType.Package) "Field" }}.ID.EQ({{ $varName }}))
             {{ range .G.FieldMap.Edges }}
                 {{- $et := .EntEdge.Type -}}
-                With{{ .EntEdge.StructField }}(func(query *ent.{{ $et.Name }}Query) {
+                ent.With{{ $.G.EntType.Name }}{{ .EntEdge.StructField }}(getQuery, func(query *ent.{{ $et.Name }}Query) {
                     query.Select({{  qualify (print (unquote $.G.EntPackage.String) "/" $et.Package ) $et.ID.Constant  }})
-                }).
+                })
             {{ end }}
-            Only(ctx)
+            get, err = getQuery.Only(ctx)
         default:
             return nil, {{ statusErr "InvalidArgument" "invalid argument: unknown view"}}
     }

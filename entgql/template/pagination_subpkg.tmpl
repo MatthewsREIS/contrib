@@ -192,7 +192,7 @@ var {{ $name }}Ops = &gqlpage.Ops[{{ $query }}, {{ $name }}, {{ $idType }}]{
 	Fields:      func(q *{{ $query }}) []string { return q.Ctx.Fields },
 	AppendField: func(q *{{ $query }}, f string) { q.Ctx.AppendFieldOnce(f) },
 	ClearFields: func(q *{{ $query }}) { q.Ctx.Fields = nil },
-	ID:          func({{ $r }} *{{ $name }}) {{ $idType }} { return {{ $r }}.{{ if $marshalID }}marshalID(){{ else }}ID{{ end }} },
+	ID:          func({{ $r }} *{{ $name }}) {{ $idType }} { return {{ if $marshalID }}entgql.MarshalID({{ $r }}.ID.MarshalGQL){{ else }}{{ $r }}.ID{{ end }} },
 	Default:     {{ $defaultOrder }},
 	MultiOrder:  {{ $multiOrder }},
 	MaxPageSize: {{ $maxPageSize }},

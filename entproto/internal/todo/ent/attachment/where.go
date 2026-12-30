@@ -5,99 +5,27 @@ package attachment
 import (
 	"entgo.io/contrib/entproto/internal/todo/ent/predicate"
 	"entgo.io/ent/dialect/sql"
-	"entgo.io/ent/dialect/sql/sqlgraph"
+	"entgo.io/ent/runtime/entfield"
 	"github.com/google/uuid"
 )
 
-// ID filters vertices based on their ID field.
-func ID(id uuid.UUID) predicate.Attachment {
-	return predicate.Attachment(sql.FieldEQ(FieldID, id))
+// Field holds typed predicate/order handles for every comparable field of the Attachment type.
+var Field = struct {
+	// ID is the handle for the id field.
+	ID entfield.Value[uuid.UUID]
+}{
+	ID: entfield.NewValue[uuid.UUID](FieldID, "id"),
 }
 
-// IDEQ applies the EQ predicate on the ID field.
-func IDEQ(id uuid.UUID) predicate.Attachment {
-	return predicate.Attachment(sql.FieldEQ(FieldID, id))
-}
-
-// IDNEQ applies the NEQ predicate on the ID field.
-func IDNEQ(id uuid.UUID) predicate.Attachment {
-	return predicate.Attachment(sql.FieldNEQ(FieldID, id))
-}
-
-// IDIn applies the In predicate on the ID field.
-func IDIn(ids ...uuid.UUID) predicate.Attachment {
-	return predicate.Attachment(sql.FieldIn(FieldID, ids...))
-}
-
-// IDNotIn applies the NotIn predicate on the ID field.
-func IDNotIn(ids ...uuid.UUID) predicate.Attachment {
-	return predicate.Attachment(sql.FieldNotIn(FieldID, ids...))
-}
-
-// IDGT applies the GT predicate on the ID field.
-func IDGT(id uuid.UUID) predicate.Attachment {
-	return predicate.Attachment(sql.FieldGT(FieldID, id))
-}
-
-// IDGTE applies the GTE predicate on the ID field.
-func IDGTE(id uuid.UUID) predicate.Attachment {
-	return predicate.Attachment(sql.FieldGTE(FieldID, id))
-}
-
-// IDLT applies the LT predicate on the ID field.
-func IDLT(id uuid.UUID) predicate.Attachment {
-	return predicate.Attachment(sql.FieldLT(FieldID, id))
-}
-
-// IDLTE applies the LTE predicate on the ID field.
-func IDLTE(id uuid.UUID) predicate.Attachment {
-	return predicate.Attachment(sql.FieldLTE(FieldID, id))
-}
-
-// HasUser applies the HasEdge predicate on the "user" edge.
-func HasUser() predicate.Attachment {
-	return predicate.Attachment(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2O, true, UserTable, UserColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasUserWith applies the HasEdge predicate on the "user" edge with a given conditions (other predicates).
-func HasUserWith(preds ...predicate.User) predicate.Attachment {
-	return predicate.Attachment(func(s *sql.Selector) {
-		step := newUserStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
-}
-
-// HasRecipients applies the HasEdge predicate on the "recipients" edge.
-func HasRecipients() predicate.Attachment {
-	return predicate.Attachment(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.M2M, false, RecipientsTable, RecipientsPrimaryKey...),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasRecipientsWith applies the HasEdge predicate on the "recipients" edge with a given conditions (other predicates).
-func HasRecipientsWith(preds ...predicate.User) predicate.Attachment {
-	return predicate.Attachment(func(s *sql.Selector) {
-		step := newRecipientsStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
+// Edge holds typed edge handles for every edge of the Attachment type.
+var Edge = struct {
+	// User is the handle for the "user" edge.
+	User entfield.Edge[predicate.User, uint32]
+	// Recipients is the handle for the "recipients" edge.
+	Recipients entfield.Edge[predicate.User, uint32]
+}{
+	User:       entfield.NewEdge[predicate.User, uint32]("user", newUserStep),
+	Recipients: entfield.NewEdge[predicate.User, uint32]("recipients", newRecipientsStep),
 }
 
 // And groups predicates with the AND operator between them.

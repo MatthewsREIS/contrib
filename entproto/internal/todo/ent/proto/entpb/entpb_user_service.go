@@ -249,8 +249,8 @@ func toProtoUserList(e []*ent.User) ([]*User, error) {
 
 // Create implements UserServiceServer.Create
 func (svc *UserService) Create(ctx context.Context, req *CreateUserRequest) (*User, error) {
-	user := req.GetUser()
-	m, err := svc.createBuilder(user)
+	input := req.GetUser()
+	m, err := svc.createBuilder(input)
 	if err != nil {
 		return nil, err
 	}
@@ -283,21 +283,22 @@ func (svc *UserService) Get(ctx context.Context, req *GetUserRequest) (*User, er
 	case GetUserRequest_VIEW_UNSPECIFIED, GetUserRequest_BASIC:
 		get, err = svc.client.User.Get(ctx, id)
 	case GetUserRequest_WITH_EDGE_IDS:
-		get, err = svc.client.User.Query().
-			Where(user.ID(id)).
-			WithAttachment(func(query *ent.AttachmentQuery) {
-				query.Select(attachment.FieldID)
-			}).
-			WithGroup(func(query *ent.GroupQuery) {
-				query.Select(group.FieldID)
-			}).
-			WithPet(func(query *ent.PetQuery) {
-				query.Select(pet.FieldID)
-			}).
-			WithReceived1(func(query *ent.AttachmentQuery) {
-				query.Select(attachment.FieldID)
-			}).
-			Only(ctx)
+		getQuery := svc.client.User.Query().
+			Where(user.Field.ID.EQ(id))
+		ent.WithUserAttachment(getQuery, func(query *ent.AttachmentQuery) {
+			query.Select(attachment.FieldID)
+		})
+		ent.WithUserGroup(getQuery, func(query *ent.GroupQuery) {
+			query.Select(group.FieldID)
+		})
+		ent.WithUserPet(getQuery, func(query *ent.PetQuery) {
+			query.Select(pet.FieldID)
+		})
+		ent.WithUserReceived1(getQuery, func(query *ent.AttachmentQuery) {
+			query.Select(attachment.FieldID)
+		})
+
+		get, err = getQuery.Only(ctx)
 	default:
 		return nil, status.Error(codes.InvalidArgument, "invalid argument: unknown view")
 	}
@@ -314,106 +315,106 @@ func (svc *UserService) Get(ctx context.Context, req *GetUserRequest) (*User, er
 
 // Update implements UserServiceServer.Update
 func (svc *UserService) Update(ctx context.Context, req *UpdateUserRequest) (*User, error) {
-	user := req.GetUser()
-	userID := uint32(user.GetId())
+	input := req.GetUser()
+	userID := uint32(input.GetId())
 	m := svc.client.User.UpdateOneID(userID)
-	userAccountBalance := float64(user.GetAccountBalance())
-	m.SetAccountBalance(userAccountBalance)
-	if user.GetBUser_1() != nil {
-		userBUser1 := int(user.GetBUser_1().GetValue())
-		m.SetBUser1(userBUser1)
+	userAccountBalance := float64(input.GetAccountBalance())
+	m.With(user.Field.AccountBalance.Set(userAccountBalance))
+	if input.GetBUser_1() != nil {
+		userBUser1 := int(input.GetBUser_1().GetValue())
+		m.With(user.Field.BUser1.Set(userBUser1))
 	}
-	userBanned := user.GetBanned()
-	m.SetBanned(userBanned)
-	if user.GetBigInt() != nil {
+	userBanned := input.GetBanned()
+	m.With(user.Field.Banned.Set(userBanned))
+	if input.GetBigInt() != nil {
 		userBigInt := schema.BigInt{}
-		if err := (&userBigInt).Scan(user.GetBigInt().GetValue()); err != nil {
+		if err := (&userBigInt).Scan(input.GetBigInt().GetValue()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "invalid argument: %s", err)
 		}
-		m.SetBigInt(userBigInt)
+		m.With(user.Field.BigInt.Set(userBigInt))
 	}
 	var userCrmID uuid.UUID
-	if err := (&userCrmID).UnmarshalBinary(user.GetCrmId()); err != nil {
+	if err := (&userCrmID).UnmarshalBinary(input.GetCrmId()); err != nil {
 		return nil, status.Errorf(codes.InvalidArgument, "invalid argument: %s", err)
 	}
-	m.SetCrmID(userCrmID)
-	userCustomPb := uint8(user.GetCustomPb())
-	m.SetCustomPb(userCustomPb)
-	userDeviceType := toEntUser_DeviceType(user.GetDeviceType())
-	m.SetDeviceType(userDeviceType)
-	userExp := uint64(user.GetExp())
-	m.SetExp(userExp)
-	userExternalID := int(user.GetExternalId())
-	m.SetExternalID(userExternalID)
-	userHeightInCm := float32(user.GetHeightInCm())
-	m.SetHeightInCm(userHeightInCm)
-	if user.GetInt32S() != nil {
-		userInt32s := user.GetInt32S()
-		m.SetInt32s(userInt32s)
+	m.With(user.Field.CrmID.Set(userCrmID))
+	userCustomPb := uint8(input.GetCustomPb())
+	m.With(user.Field.CustomPb.Set(userCustomPb))
+	userDeviceType := toEntUser_DeviceType(input.GetDeviceType())
+	m.With(user.Field.DeviceType.Set(userDeviceType))
+	userExp := uint64(input.GetExp())
+	m.With(user.Field.Exp.Set(userExp))
+	userExternalID := int(input.GetExternalId())
+	m.With(user.Field.ExternalID.Set(userExternalID))
+	userHeightInCm := float32(input.GetHeightInCm())
+	m.With(user.Field.HeightInCm.Set(userHeightInCm))
+	if input.GetInt32S() != nil {
+		userInt32s := input.GetInt32S()
+		m.With(user.Field.Int32s.Set(userInt32s))
 	}
-	if user.GetInt64S() != nil {
-		userInt64s := user.GetInt64S()
-		m.SetInt64s(userInt64s)
+	if input.GetInt64S() != nil {
+		userInt64s := input.GetInt64S()
+		m.With(user.Field.Int64s.Set(userInt64s))
 	}
-	if user.GetLabels() != nil {
-		userLabels := user.GetLabels()
-		m.SetLabels(userLabels)
+	if input.GetLabels() != nil {
+		userLabels := input.GetLabels()
+		m.With(user.Field.Labels.Set(userLabels))
 	}
-	userMimeType := toEntUser_MimeType(user.GetMimeType())
-	m.SetMimeType(userMimeType)
-	userOmitPrefix := toEntUser_OmitPrefix(user.GetOmitPrefix())
-	m.SetOmitPrefix(userOmitPrefix)
-	if user.GetOptBool() != nil {
-		userOptBool := user.GetOptBool().GetValue()
-		m.SetOptBool(userOptBool)
+	userMimeType := toEntUser_MimeType(input.GetMimeType())
+	m.With(user.Field.MimeType.Set(userMimeType))
+	userOmitPrefix := toEntUser_OmitPrefix(input.GetOmitPrefix())
+	m.With(user.Field.OmitPrefix.Set(userOmitPrefix))
+	if input.GetOptBool() != nil {
+		userOptBool := input.GetOptBool().GetValue()
+		m.With(user.Field.OptBool.Set(userOptBool))
 	}
-	if user.GetOptNum() != nil {
-		userOptNum := int(user.GetOptNum().GetValue())
-		m.SetOptNum(userOptNum)
+	if input.GetOptNum() != nil {
+		userOptNum := int(input.GetOptNum().GetValue())
+		m.With(user.Field.OptNum.Set(userOptNum))
 	}
-	if user.GetOptStr() != nil {
-		userOptStr := user.GetOptStr().GetValue()
-		m.SetOptStr(userOptStr)
+	if input.GetOptStr() != nil {
+		userOptStr := input.GetOptStr().GetValue()
+		m.With(user.Field.OptStr.Set(userOptStr))
 	}
-	userPoints := uint(user.GetPoints())
-	m.SetPoints(userPoints)
-	userStatus := toEntUser_Status(user.GetStatus())
-	m.SetStatus(userStatus)
-	if user.GetType() != nil {
-		userType := user.GetType().GetValue()
-		m.SetType(userType)
+	userPoints := uint(input.GetPoints())
+	m.With(user.Field.Points.Set(userPoints))
+	userStatus := toEntUser_Status(input.GetStatus())
+	m.With(user.Field.Status.Set(userStatus))
+	if input.GetType() != nil {
+		userType := input.GetType().GetValue()
+		m.With(user.Field.Type.Set(userType))
 	}
-	if user.GetUint32S() != nil {
-		userUint32s := user.GetUint32S()
-		m.SetUint32s(userUint32s)
+	if input.GetUint32S() != nil {
+		userUint32s := input.GetUint32S()
+		m.With(user.Field.Uint32s.Set(userUint32s))
 	}
-	if user.GetUint64S() != nil {
-		userUint64s := user.GetUint64S()
-		m.SetUint64s(userUint64s)
+	if input.GetUint64S() != nil {
+		userUint64s := input.GetUint64S()
+		m.With(user.Field.Uint64s.Set(userUint64s))
 	}
-	userUserName := user.GetUserName()
-	m.SetUserName(userUserName)
-	if user.GetAttachment() != nil {
+	userUserName := input.GetUserName()
+	m.With(user.Field.UserName.Set(userUserName))
+	if input.GetAttachment() != nil {
 		var userAttachment uuid.UUID
-		if err := (&userAttachment).UnmarshalBinary(user.GetAttachment().GetId()); err != nil {
+		if err := (&userAttachment).UnmarshalBinary(input.GetAttachment().GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "invalid argument: %s", err)
 		}
-		m.SetAttachmentID(userAttachment)
+		m.With(user.Edge.Attachment.SetID(userAttachment))
 	}
-	if user.GetGroup() != nil {
-		userGroup := int(user.GetGroup().GetId())
-		m.SetGroupID(userGroup)
+	if input.GetGroup() != nil {
+		userGroup := int(input.GetGroup().GetId())
+		m.With(user.Edge.Group.SetID(userGroup))
 	}
-	if user.GetPet() != nil {
-		userPet := int(user.GetPet().GetId())
-		m.SetPetID(userPet)
+	if input.GetPet() != nil {
+		userPet := int(input.GetPet().GetId())
+		m.With(user.Edge.Pet.SetID(userPet))
 	}
-	for _, item := range user.GetReceived_1() {
+	for _, item := range input.GetReceived_1() {
 		var received1 uuid.UUID
 		if err := (&received1).UnmarshalBinary(item.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "invalid argument: %s", err)
 		}
-		m.AddReceived1IDs(received1)
+		m.With(user.Edge.Received1.AddIDs(received1))
 	}
 
 	res, err := m.Save(ctx)
@@ -478,26 +479,26 @@ func (svc *UserService) List(ctx context.Context, req *ListUserRequest) (*ListUs
 		}
 		pageToken := uint32(token)
 		listQuery = listQuery.
-			Where(user.IDLTE(pageToken))
+			Where(user.Field.ID.LTE(pageToken))
 	}
 	switch req.GetView() {
 	case ListUserRequest_VIEW_UNSPECIFIED, ListUserRequest_BASIC:
 		entList, err = listQuery.All(ctx)
 	case ListUserRequest_WITH_EDGE_IDS:
-		entList, err = listQuery.
-			WithAttachment(func(query *ent.AttachmentQuery) {
-				query.Select(attachment.FieldID)
-			}).
-			WithGroup(func(query *ent.GroupQuery) {
-				query.Select(group.FieldID)
-			}).
-			WithPet(func(query *ent.PetQuery) {
-				query.Select(pet.FieldID)
-			}).
-			WithReceived1(func(query *ent.AttachmentQuery) {
-				query.Select(attachment.FieldID)
-			}).
-			All(ctx)
+		ent.WithUserAttachment(listQuery, func(query *ent.AttachmentQuery) {
+			query.Select(attachment.FieldID)
+		})
+		ent.WithUserGroup(listQuery, func(query *ent.GroupQuery) {
+			query.Select(group.FieldID)
+		})
+		ent.WithUserPet(listQuery, func(query *ent.PetQuery) {
+			query.Select(pet.FieldID)
+		})
+		ent.WithUserReceived1(listQuery, func(query *ent.AttachmentQuery) {
+			query.Select(attachment.FieldID)
+		})
+
+		entList, err = listQuery.All(ctx)
 	}
 	switch {
 	case err == nil:
@@ -529,9 +530,9 @@ func (svc *UserService) BatchCreate(ctx context.Context, req *BatchCreateUsersRe
 	}
 	bulk := make([]*ent.UserCreate, len(requests))
 	for i, req := range requests {
-		user := req.GetUser()
+		input := req.GetUser()
 		var err error
-		bulk[i], err = svc.createBuilder(user)
+		bulk[i], err = svc.createBuilder(input)
 		if err != nil {
 			return nil, err
 		}
@@ -556,107 +557,107 @@ func (svc *UserService) BatchCreate(ctx context.Context, req *BatchCreateUsersRe
 
 }
 
-func (svc *UserService) createBuilder(user *User) (*ent.UserCreate, error) {
+func (svc *UserService) createBuilder(input *User) (*ent.UserCreate, error) {
 	m := svc.client.User.Create()
-	userAccountBalance := float64(user.GetAccountBalance())
-	m.SetAccountBalance(userAccountBalance)
-	if user.GetBUser_1() != nil {
-		userBUser1 := int(user.GetBUser_1().GetValue())
-		m.SetBUser1(userBUser1)
+	userAccountBalance := float64(input.GetAccountBalance())
+	m.With(user.Field.AccountBalance.Set(userAccountBalance))
+	if input.GetBUser_1() != nil {
+		userBUser1 := int(input.GetBUser_1().GetValue())
+		m.With(user.Field.BUser1.Set(userBUser1))
 	}
-	userBanned := user.GetBanned()
-	m.SetBanned(userBanned)
-	if user.GetBigInt() != nil {
+	userBanned := input.GetBanned()
+	m.With(user.Field.Banned.Set(userBanned))
+	if input.GetBigInt() != nil {
 		userBigInt := schema.BigInt{}
-		if err := (&userBigInt).Scan(user.GetBigInt().GetValue()); err != nil {
+		if err := (&userBigInt).Scan(input.GetBigInt().GetValue()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "invalid argument: %s", err)
 		}
-		m.SetBigInt(userBigInt)
+		m.With(user.Field.BigInt.Set(userBigInt))
 	}
 	var userCrmID uuid.UUID
-	if err := (&userCrmID).UnmarshalBinary(user.GetCrmId()); err != nil {
+	if err := (&userCrmID).UnmarshalBinary(input.GetCrmId()); err != nil {
 		return nil, status.Errorf(codes.InvalidArgument, "invalid argument: %s", err)
 	}
-	m.SetCrmID(userCrmID)
-	userCustomPb := uint8(user.GetCustomPb())
-	m.SetCustomPb(userCustomPb)
-	userDeviceType := toEntUser_DeviceType(user.GetDeviceType())
-	m.SetDeviceType(userDeviceType)
-	userExp := uint64(user.GetExp())
-	m.SetExp(userExp)
-	userExternalID := int(user.GetExternalId())
-	m.SetExternalID(userExternalID)
-	userHeightInCm := float32(user.GetHeightInCm())
-	m.SetHeightInCm(userHeightInCm)
-	if user.GetInt32S() != nil {
-		userInt32s := user.GetInt32S()
-		m.SetInt32s(userInt32s)
+	m.With(user.Field.CrmID.Set(userCrmID))
+	userCustomPb := uint8(input.GetCustomPb())
+	m.With(user.Field.CustomPb.Set(userCustomPb))
+	userDeviceType := toEntUser_DeviceType(input.GetDeviceType())
+	m.With(user.Field.DeviceType.Set(userDeviceType))
+	userExp := uint64(input.GetExp())
+	m.With(user.Field.Exp.Set(userExp))
+	userExternalID := int(input.GetExternalId())
+	m.With(user.Field.ExternalID.Set(userExternalID))
+	userHeightInCm := float32(input.GetHeightInCm())
+	m.With(user.Field.HeightInCm.Set(userHeightInCm))
+	if input.GetInt32S() != nil {
+		userInt32s := input.GetInt32S()
+		m.With(user.Field.Int32s.Set(userInt32s))
 	}
-	if user.GetInt64S() != nil {
-		userInt64s := user.GetInt64S()
-		m.SetInt64s(userInt64s)
+	if input.GetInt64S() != nil {
+		userInt64s := input.GetInt64S()
+		m.With(user.Field.Int64s.Set(userInt64s))
 	}
-	userJoined := runtime.ExtractTime(user.GetJoined())
-	m.SetJoined(userJoined)
-	if user.GetLabels() != nil {
-		userLabels := user.GetLabels()
-		m.SetLabels(userLabels)
+	userJoined := runtime.ExtractTime(input.GetJoined())
+	m.With(user.Field.Joined.Set(userJoined))
+	if input.GetLabels() != nil {
+		userLabels := input.GetLabels()
+		m.With(user.Field.Labels.Set(userLabels))
 	}
-	userMimeType := toEntUser_MimeType(user.GetMimeType())
-	m.SetMimeType(userMimeType)
-	userOmitPrefix := toEntUser_OmitPrefix(user.GetOmitPrefix())
-	m.SetOmitPrefix(userOmitPrefix)
-	if user.GetOptBool() != nil {
-		userOptBool := user.GetOptBool().GetValue()
-		m.SetOptBool(userOptBool)
+	userMimeType := toEntUser_MimeType(input.GetMimeType())
+	m.With(user.Field.MimeType.Set(userMimeType))
+	userOmitPrefix := toEntUser_OmitPrefix(input.GetOmitPrefix())
+	m.With(user.Field.OmitPrefix.Set(userOmitPrefix))
+	if input.GetOptBool() != nil {
+		userOptBool := input.GetOptBool().GetValue()
+		m.With(user.Field.OptBool.Set(userOptBool))
 	}
-	if user.GetOptNum() != nil {
-		userOptNum := int(user.GetOptNum().GetValue())
-		m.SetOptNum(userOptNum)
+	if input.GetOptNum() != nil {
+		userOptNum := int(input.GetOptNum().GetValue())
+		m.With(user.Field.OptNum.Set(userOptNum))
 	}
-	if user.GetOptStr() != nil {
-		userOptStr := user.GetOptStr().GetValue()
-		m.SetOptStr(userOptStr)
+	if input.GetOptStr() != nil {
+		userOptStr := input.GetOptStr().GetValue()
+		m.With(user.Field.OptStr.Set(userOptStr))
 	}
-	userPoints := uint(user.GetPoints())
-	m.SetPoints(userPoints)
-	userStatus := toEntUser_Status(user.GetStatus())
-	m.SetStatus(userStatus)
-	if user.GetType() != nil {
-		userType := user.GetType().GetValue()
-		m.SetType(userType)
+	userPoints := uint(input.GetPoints())
+	m.With(user.Field.Points.Set(userPoints))
+	userStatus := toEntUser_Status(input.GetStatus())
+	m.With(user.Field.Status.Set(userStatus))
+	if input.GetType() != nil {
+		userType := input.GetType().GetValue()
+		m.With(user.Field.Type.Set(userType))
 	}
-	if user.GetUint32S() != nil {
-		userUint32s := user.GetUint32S()
-		m.SetUint32s(userUint32s)
+	if input.GetUint32S() != nil {
+		userUint32s := input.GetUint32S()
+		m.With(user.Field.Uint32s.Set(userUint32s))
 	}
-	if user.GetUint64S() != nil {
-		userUint64s := user.GetUint64S()
-		m.SetUint64s(userUint64s)
+	if input.GetUint64S() != nil {
+		userUint64s := input.GetUint64S()
+		m.With(user.Field.Uint64s.Set(userUint64s))
 	}
-	userUserName := user.GetUserName()
-	m.SetUserName(userUserName)
-	if user.GetAttachment() != nil {
+	userUserName := input.GetUserName()
+	m.With(user.Field.UserName.Set(userUserName))
+	if input.GetAttachment() != nil {
 		var userAttachment uuid.UUID
-		if err := (&userAttachment).UnmarshalBinary(user.GetAttachment().GetId()); err != nil {
+		if err := (&userAttachment).UnmarshalBinary(input.GetAttachment().GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "invalid argument: %s", err)
 		}
-		m.SetAttachmentID(userAttachment)
+		m.With(user.Edge.Attachment.SetID(userAttachment))
 	}
-	if user.GetGroup() != nil {
-		userGroup := int(user.GetGroup().GetId())
-		m.SetGroupID(userGroup)
+	if input.GetGroup() != nil {
+		userGroup := int(input.GetGroup().GetId())
+		m.With(user.Edge.Group.SetID(userGroup))
 	}
-	if user.GetPet() != nil {
-		userPet := int(user.GetPet().GetId())
-		m.SetPetID(userPet)
+	if input.GetPet() != nil {
+		userPet := int(input.GetPet().GetId())
+		m.With(user.Edge.Pet.SetID(userPet))
 	}
-	for _, item := range user.GetReceived_1() {
+	for _, item := range input.GetReceived_1() {
 		var received1 uuid.UUID
 		if err := (&received1).UnmarshalBinary(item.GetId()); err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "invalid argument: %s", err)
 		}
-		m.AddReceived1IDs(received1)
+		m.With(user.Edge.Received1.AddIDs(received1))
 	}
 	return m, nil
 }

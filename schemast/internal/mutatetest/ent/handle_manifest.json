@@ -1,0 +1,64 @@
+{
+	"user": {
+		"fields": {},
+		"edges": {},
+		"importPath": "entgo.io/contrib/schemast/internal/mutatetest/ent/user",
+		"setters": {}
+	},
+	"withfields": {
+		"fields": {
+			"Existing": true
+		},
+		"edges": {},
+		"importPath": "entgo.io/contrib/schemast/internal/mutatetest/ent/withfields",
+		"setters": {
+			"Existing": {
+				"kind": "field",
+				"nillable": true,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			}
+		}
+	},
+	"withmodifiedfield": {
+		"fields": {
+			"Name": true
+		},
+		"edges": {
+			"Owner": true
+		},
+		"importPath": "entgo.io/contrib/schemast/internal/mutatetest/ent/withmodifiedfield",
+		"setters": {
+			"Name": {
+				"kind": "field",
+				"nillable": false,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			},
+			"Owner": {
+				"kind": "edge",
+				"nillable": true,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": true,
+				"methodBase": ""
+			}
+		}
+	},
+	"withnilfields": {
+		"fields": {},
+		"edges": {},
+		"importPath": "entgo.io/contrib/schemast/internal/mutatetest/ent/withnilfields",
+		"setters": {}
+	},
+	"withoutfields": {
+		"fields": {},
+		"edges": {},
+		"importPath": "entgo.io/contrib/schemast/internal/mutatetest/ent/withoutfields",
+		"setters": {}
+	}
+}

@@ -1,0 +1,113 @@
+{
+	"attachment": {
+		"fields": {
+			"Contents": true
+		},
+		"edges": {},
+		"importPath": "entgo.io/contrib/entproto/cmd/protoc-gen-ent/internal/todo/ent/attachment",
+		"setters": {
+			"Contents": {
+				"kind": "field",
+				"nillable": true,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			},
+			"ID": {
+				"kind": "field",
+				"nillable": false,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			}
+		}
+	},
+	"file": {
+		"fields": {
+			"Contents": true
+		},
+		"edges": {},
+		"importPath": "entgo.io/contrib/entproto/cmd/protoc-gen-ent/internal/todo/ent/file",
+		"setters": {
+			"Contents": {
+				"kind": "field",
+				"nillable": true,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			},
+			"ID": {
+				"kind": "field",
+				"nillable": false,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			}
+		}
+	},
+	"task": {
+		"fields": {
+			"Complete": true,
+			"Description": true,
+			"Signature": true,
+			"Title": true
+		},
+		"edges": {},
+		"importPath": "entgo.io/contrib/entproto/cmd/protoc-gen-ent/internal/todo/ent/task",
+		"setters": {
+			"Complete": {
+				"kind": "field",
+				"nillable": true,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			},
+			"Description": {
+				"kind": "field",
+				"nillable": false,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			},
+			"Signature": {
+				"kind": "field",
+				"nillable": true,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			},
+			"Title": {
+				"kind": "field",
+				"nillable": true,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			}
+		}
+	},
+	"user": {
+		"fields": {
+			"Name": true
+		},
+		"edges": {},
+		"importPath": "entgo.io/contrib/entproto/cmd/protoc-gen-ent/internal/todo/ent/user",
+		"setters": {
+			"Name": {
+				"kind": "field",
+				"nillable": true,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			}
+		}
+	}
+}

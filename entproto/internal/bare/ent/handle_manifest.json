@@ -1,0 +1,28 @@
+{
+	"user": {
+		"fields": {
+			"EmailAddress": true,
+			"Name": true
+		},
+		"edges": {},
+		"importPath": "entgo.io/contrib/entproto/internal/bare/ent/user",
+		"setters": {
+			"EmailAddress": {
+				"kind": "field",
+				"nillable": true,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			},
+			"Name": {
+				"kind": "field",
+				"nillable": true,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			}
+		}
+	}
+}

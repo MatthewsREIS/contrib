@@ -1,0 +1,657 @@
+{
+	"allmethodsservice": {
+		"fields": {},
+		"edges": {},
+		"importPath": "entgo.io/contrib/entproto/internal/entprototest/ent/allmethodsservice",
+		"setters": {}
+	},
+	"blogpost": {
+		"fields": {
+			"Body": true,
+			"ExternalID": true,
+			"Title": true
+		},
+		"edges": {
+			"Author": true,
+			"Categories": true
+		},
+		"importPath": "entgo.io/contrib/entproto/internal/entprototest/ent/blogpost",
+		"setters": {
+			"Author": {
+				"kind": "edge",
+				"nillable": true,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": true,
+				"methodBase": ""
+			},
+			"Body": {
+				"kind": "field",
+				"nillable": true,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			},
+			"Categories": {
+				"kind": "edge",
+				"nillable": false,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": "Category"
+			},
+			"ExternalID": {
+				"kind": "field",
+				"nillable": true,
+				"canAdd": true,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			},
+			"Title": {
+				"kind": "field",
+				"nillable": true,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			}
+		}
+	},
+	"category": {
+		"fields": {
+			"Description": true,
+			"Name": true
+		},
+		"edges": {
+			"BlogPosts": true
+		},
+		"importPath": "entgo.io/contrib/entproto/internal/entprototest/ent/category",
+		"setters": {
+			"BlogPosts": {
+				"kind": "edge",
+				"nillable": false,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": "BlogPost"
+			},
+			"Description": {
+				"kind": "field",
+				"nillable": true,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			},
+			"Name": {
+				"kind": "field",
+				"nillable": true,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			}
+		}
+	},
+	"dependsonskipped": {
+		"fields": {
+			"Name": true
+		},
+		"edges": {
+			"Skipped": true
+		},
+		"importPath": "entgo.io/contrib/entproto/internal/entprototest/ent/dependsonskipped",
+		"setters": {
+			"Name": {
+				"kind": "field",
+				"nillable": true,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			},
+			"Skipped": {
+				"kind": "edge",
+				"nillable": false,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": "Skipped"
+			}
+		}
+	},
+	"duplicatenumbermessage": {
+		"fields": {
+			"Hello": true,
+			"World": true
+		},
+		"edges": {},
+		"importPath": "entgo.io/contrib/entproto/internal/entprototest/ent/duplicatenumbermessage",
+		"setters": {
+			"Hello": {
+				"kind": "field",
+				"nillable": true,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			},
+			"World": {
+				"kind": "field",
+				"nillable": true,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			}
+		}
+	},
+	"enumwithconflictingvalue": {
+		"fields": {
+			"Enum": true
+		},
+		"edges": {},
+		"noBareEQ": {
+			"Enum": true
+		},
+		"importPath": "entgo.io/contrib/entproto/internal/entprototest/ent/enumwithconflictingvalue",
+		"setters": {
+			"Enum": {
+				"kind": "field",
+				"nillable": true,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			}
+		}
+	},
+	"explicitskippedmessage": {
+		"fields": {},
+		"edges": {},
+		"importPath": "entgo.io/contrib/entproto/internal/entprototest/ent/explicitskippedmessage",
+		"setters": {}
+	},
+	"image": {
+		"fields": {
+			"URLPath": true
+		},
+		"edges": {
+			"UserProfilePic": true
+		},
+		"importPath": "entgo.io/contrib/entproto/internal/entprototest/ent/image",
+		"setters": {
+			"ID": {
+				"kind": "field",
+				"nillable": false,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			},
+			"URLPath": {
+				"kind": "field",
+				"nillable": true,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			},
+			"UserProfilePic": {
+				"kind": "edge",
+				"nillable": false,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": "UserProfilePic"
+			}
+		}
+	},
+	"implicitskippedmessage": {
+		"fields": {},
+		"edges": {},
+		"importPath": "entgo.io/contrib/entproto/internal/entprototest/ent/implicitskippedmessage",
+		"setters": {}
+	},
+	"invalidfieldmessage": {
+		"fields": {},
+		"edges": {},
+		"importPath": "entgo.io/contrib/entproto/internal/entprototest/ent/invalidfieldmessage",
+		"setters": {
+			"JSON": {
+				"kind": "field",
+				"nillable": false,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			}
+		}
+	},
+	"messagewithenum": {
+		"fields": {
+			"EnumType": true,
+			"EnumWithSpecialCharacters": true,
+			"EnumWithoutDefault": true
+		},
+		"edges": {},
+		"noBareEQ": {
+			"EnumType": true,
+			"EnumWithSpecialCharacters": true,
+			"EnumWithoutDefault": true
+		},
+		"importPath": "entgo.io/contrib/entproto/internal/entprototest/ent/messagewithenum",
+		"setters": {
+			"EnumType": {
+				"kind": "field",
+				"nillable": true,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			},
+			"EnumWithSpecialCharacters": {
+				"kind": "field",
+				"nillable": true,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			},
+			"EnumWithoutDefault": {
+				"kind": "field",
+				"nillable": true,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			}
+		}
+	},
+	"messagewithfieldone": {
+		"fields": {
+			"FieldOne": true
+		},
+		"edges": {},
+		"importPath": "entgo.io/contrib/entproto/internal/entprototest/ent/messagewithfieldone",
+		"setters": {
+			"FieldOne": {
+				"kind": "field",
+				"nillable": true,
+				"canAdd": true,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			}
+		}
+	},
+	"messagewithid": {
+		"fields": {},
+		"edges": {},
+		"importPath": "entgo.io/contrib/entproto/internal/entprototest/ent/messagewithid",
+		"setters": {
+			"ID": {
+				"kind": "field",
+				"nillable": false,
+				"canAdd": true,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			}
+		}
+	},
+	"messagewithints": {
+		"fields": {},
+		"edges": {},
+		"importPath": "entgo.io/contrib/entproto/internal/entprototest/ent/messagewithints",
+		"setters": {
+			"Int32s": {
+				"kind": "field",
+				"nillable": false,
+				"canAdd": false,
+				"canAppend": true,
+				"unique": false,
+				"methodBase": ""
+			},
+			"Int64s": {
+				"kind": "field",
+				"nillable": false,
+				"canAdd": false,
+				"canAppend": true,
+				"unique": false,
+				"methodBase": ""
+			},
+			"Uint32s": {
+				"kind": "field",
+				"nillable": false,
+				"canAdd": false,
+				"canAppend": true,
+				"unique": false,
+				"methodBase": ""
+			},
+			"Uint64s": {
+				"kind": "field",
+				"nillable": false,
+				"canAdd": false,
+				"canAppend": true,
+				"unique": false,
+				"methodBase": ""
+			}
+		}
+	},
+	"messagewithoptionals": {
+		"fields": {
+			"BoolOptional": true,
+			"BytesOptional": true,
+			"FloatOptional": true,
+			"IntOptional": true,
+			"StrOptional": true,
+			"TimeOptional": true,
+			"UUIDOptional": true,
+			"UintOptional": true
+		},
+		"edges": {},
+		"importPath": "entgo.io/contrib/entproto/internal/entprototest/ent/messagewithoptionals",
+		"setters": {
+			"BoolOptional": {
+				"kind": "field",
+				"nillable": true,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			},
+			"BytesOptional": {
+				"kind": "field",
+				"nillable": false,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			},
+			"FloatOptional": {
+				"kind": "field",
+				"nillable": true,
+				"canAdd": true,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			},
+			"IntOptional": {
+				"kind": "field",
+				"nillable": true,
+				"canAdd": true,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			},
+			"StrOptional": {
+				"kind": "field",
+				"nillable": true,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			},
+			"TimeOptional": {
+				"kind": "field",
+				"nillable": true,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			},
+			"UUIDOptional": {
+				"kind": "field",
+				"nillable": true,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			},
+			"UintOptional": {
+				"kind": "field",
+				"nillable": true,
+				"canAdd": true,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			}
+		}
+	},
+	"messagewithpackagename": {
+		"fields": {
+			"Name": true
+		},
+		"edges": {},
+		"importPath": "entgo.io/contrib/entproto/internal/entprototest/ent/messagewithpackagename",
+		"setters": {
+			"Name": {
+				"kind": "field",
+				"nillable": true,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			}
+		}
+	},
+	"messagewithstrings": {
+		"fields": {},
+		"edges": {},
+		"importPath": "entgo.io/contrib/entproto/internal/entprototest/ent/messagewithstrings",
+		"setters": {
+			"Strings": {
+				"kind": "field",
+				"nillable": false,
+				"canAdd": false,
+				"canAppend": true,
+				"unique": false,
+				"methodBase": ""
+			}
+		}
+	},
+	"nobackref": {
+		"fields": {},
+		"edges": {
+			"Images": true
+		},
+		"importPath": "entgo.io/contrib/entproto/internal/entprototest/ent/nobackref",
+		"setters": {
+			"Images": {
+				"kind": "edge",
+				"nillable": false,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": "Image"
+			}
+		}
+	},
+	"onemethodservice": {
+		"fields": {},
+		"edges": {},
+		"importPath": "entgo.io/contrib/entproto/internal/entprototest/ent/onemethodservice",
+		"setters": {}
+	},
+	"portal": {
+		"fields": {
+			"Description": true,
+			"Name": true
+		},
+		"edges": {
+			"Category": true
+		},
+		"importPath": "entgo.io/contrib/entproto/internal/entprototest/ent/portal",
+		"setters": {
+			"Category": {
+				"kind": "edge",
+				"nillable": true,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": true,
+				"methodBase": ""
+			},
+			"Description": {
+				"kind": "field",
+				"nillable": true,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			},
+			"Name": {
+				"kind": "field",
+				"nillable": true,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			}
+		}
+	},
+	"skipedgeexample": {
+		"fields": {},
+		"edges": {
+			"User": true
+		},
+		"importPath": "entgo.io/contrib/entproto/internal/entprototest/ent/skipedgeexample",
+		"setters": {
+			"User": {
+				"kind": "edge",
+				"nillable": true,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": true,
+				"methodBase": ""
+			}
+		}
+	},
+	"twomethodservice": {
+		"fields": {},
+		"edges": {},
+		"importPath": "entgo.io/contrib/entproto/internal/entprototest/ent/twomethodservice",
+		"setters": {}
+	},
+	"user": {
+		"fields": {
+			"Status": true,
+			"Unnecessary": true,
+			"UserName": true
+		},
+		"edges": {
+			"BlogPosts": true,
+			"ProfilePic": true,
+			"SkipEdge": true
+		},
+		"noBareEQ": {
+			"Status": true
+		},
+		"importPath": "entgo.io/contrib/entproto/internal/entprototest/ent/user",
+		"setters": {
+			"BlogPosts": {
+				"kind": "edge",
+				"nillable": false,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": "BlogPost"
+			},
+			"ProfilePic": {
+				"kind": "edge",
+				"nillable": true,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": true,
+				"methodBase": ""
+			},
+			"SkipEdge": {
+				"kind": "edge",
+				"nillable": true,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": true,
+				"methodBase": ""
+			},
+			"Status": {
+				"kind": "field",
+				"nillable": true,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			},
+			"Unnecessary": {
+				"kind": "field",
+				"nillable": true,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			},
+			"UserName": {
+				"kind": "field",
+				"nillable": true,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			}
+		}
+	},
+	"validmessage": {
+		"fields": {
+			"Name": true,
+			"Opti8": true,
+			"Ts": true,
+			"U8": true,
+			"UUID": true
+		},
+		"edges": {},
+		"importPath": "entgo.io/contrib/entproto/internal/entprototest/ent/validmessage",
+		"setters": {
+			"Name": {
+				"kind": "field",
+				"nillable": true,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			},
+			"Opti8": {
+				"kind": "field",
+				"nillable": true,
+				"canAdd": true,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			},
+			"Ts": {
+				"kind": "field",
+				"nillable": true,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			},
+			"U8": {
+				"kind": "field",
+				"nillable": true,
+				"canAdd": true,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			},
+			"UUID": {
+				"kind": "field",
+				"nillable": true,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": ""
+			}
+		}
+	}
+}

@@ -61,17 +61,19 @@ func TestAttachmentService_MultiEdge(t *testing.T) {
 	var users []*ent.User
 	for i := 0; i < 5; i++ {
 		users = append(users, client.User.Create().
-			SetUserName(strconv.Itoa(i)).
-			SetJoined(time.Now()).
-			SetPoints(10).
-			SetExp(1000).
-			SetStatus("pending").
-			SetExternalID(i+1).
-			SetCrmID(uuid.New()).
-			SetCustomPb(1).
-			SetLabels(nil).
-			SetOmitPrefix(user.OmitPrefixFoo).
-			SetMimeType(user.MimeTypeSvg).
+			With(
+				user.Field.UserName.Set(strconv.Itoa(i)),
+				user.Field.Joined.Set(time.Now()),
+				user.Field.Points.Set(10),
+				user.Field.Exp.Set(1000),
+				user.Field.Status.Set("pending"),
+				user.Field.ExternalID.Set(i+1),
+				user.Field.CrmID.Set(uuid.New()),
+				user.Field.CustomPb.Set(1),
+				user.Field.Labels.Set(nil),
+				user.Field.OmitPrefix.Set(user.OmitPrefixFoo),
+				user.Field.MimeType.Set(user.MimeTypeSvg),
+			).
 			SaveX(ctx))
 	}
 	att, err := svc.Create(ctx, &CreateAttachmentRequest{Attachment: &Attachment{
@@ -85,9 +87,11 @@ func TestAttachmentService_MultiEdge(t *testing.T) {
 			{Id: users[4].ID},
 		},
 	}})
-	all := client.Attachment.Query().WithRecipients(func(query *ent.UserQuery) {
+	allQuery := client.Attachment.Query()
+	ent.WithAttachmentRecipients(allQuery, func(query *ent.UserQuery) {
 		query.Select(user.FieldID)
-	}).AllX(ctx)
+	})
+	all := allQuery.AllX(ctx)
 	require.NoError(t, err)
 	require.Len(t, all, 1)
 	require.Len(t, all[0].Edges.Recipients, 4)
