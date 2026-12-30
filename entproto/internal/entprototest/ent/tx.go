@@ -11,7 +11,7 @@ import (
 
 // Tx is a transactional client that is created by calling Client.Tx().
 type Tx struct {
-	config
+	Config
 	// AllMethodsService is the client for interacting with the AllMethodsService builders.
 	AllMethodsService *AllMethodsServiceClient
 	// BlogPost is the client for interacting with the BlogPost builders.
@@ -104,7 +104,7 @@ func (f CommitFunc) Commit(ctx context.Context, tx *Tx) error {
 
 // Commit commits the transaction.
 func (tx *Tx) Commit() error {
-	txDriver := tx.config.driver.(*txDriver)
+	txDriver := tx.Config.Drv.(*txDriver)
 	var fn Committer = CommitFunc(func(context.Context, *Tx) error {
 		return txDriver.tx.Commit()
 	})
@@ -119,7 +119,7 @@ func (tx *Tx) Commit() error {
 
 // OnCommit adds a hook to call on commit.
 func (tx *Tx) OnCommit(f CommitHook) {
-	txDriver := tx.config.driver.(*txDriver)
+	txDriver := tx.Config.Drv.(*txDriver)
 	txDriver.mu.Lock()
 	txDriver.onCommit = append(txDriver.onCommit, f)
 	txDriver.mu.Unlock()
@@ -160,7 +160,7 @@ func (f RollbackFunc) Rollback(ctx context.Context, tx *Tx) error {
 
 // Rollback rollbacks the transaction.
 func (tx *Tx) Rollback() error {
-	txDriver := tx.config.driver.(*txDriver)
+	txDriver := tx.Config.Drv.(*txDriver)
 	var fn Rollbacker = RollbackFunc(func(context.Context, *Tx) error {
 		return txDriver.tx.Rollback()
 	})
@@ -175,7 +175,7 @@ func (tx *Tx) Rollback() error {
 
 // OnRollback adds a hook to call on rollback.
 func (tx *Tx) OnRollback(f RollbackHook) {
-	txDriver := tx.config.driver.(*txDriver)
+	txDriver := tx.Config.Drv.(*txDriver)
 	txDriver.mu.Lock()
 	txDriver.onRollback = append(txDriver.onRollback, f)
 	txDriver.mu.Unlock()
@@ -184,37 +184,37 @@ func (tx *Tx) OnRollback(f RollbackHook) {
 // Client returns a Client that binds to current transaction.
 func (tx *Tx) Client() *Client {
 	tx.clientOnce.Do(func() {
-		tx.client = &Client{config: tx.config}
+		tx.client = &Client{Config: tx.Config}
 		tx.client.init()
 	})
 	return tx.client
 }
 
 func (tx *Tx) init() {
-	tx.AllMethodsService = NewAllMethodsServiceClient(tx.config)
-	tx.BlogPost = NewBlogPostClient(tx.config)
-	tx.Category = NewCategoryClient(tx.config)
-	tx.DependsOnSkipped = NewDependsOnSkippedClient(tx.config)
-	tx.DuplicateNumberMessage = NewDuplicateNumberMessageClient(tx.config)
-	tx.EnumWithConflictingValue = NewEnumWithConflictingValueClient(tx.config)
-	tx.ExplicitSkippedMessage = NewExplicitSkippedMessageClient(tx.config)
-	tx.Image = NewImageClient(tx.config)
-	tx.ImplicitSkippedMessage = NewImplicitSkippedMessageClient(tx.config)
-	tx.InvalidFieldMessage = NewInvalidFieldMessageClient(tx.config)
-	tx.MessageWithEnum = NewMessageWithEnumClient(tx.config)
-	tx.MessageWithFieldOne = NewMessageWithFieldOneClient(tx.config)
-	tx.MessageWithID = NewMessageWithIDClient(tx.config)
-	tx.MessageWithInts = NewMessageWithIntsClient(tx.config)
-	tx.MessageWithOptionals = NewMessageWithOptionalsClient(tx.config)
-	tx.MessageWithPackageName = NewMessageWithPackageNameClient(tx.config)
-	tx.MessageWithStrings = NewMessageWithStringsClient(tx.config)
-	tx.NoBackref = NewNoBackrefClient(tx.config)
-	tx.OneMethodService = NewOneMethodServiceClient(tx.config)
-	tx.Portal = NewPortalClient(tx.config)
-	tx.SkipEdgeExample = NewSkipEdgeExampleClient(tx.config)
-	tx.TwoMethodService = NewTwoMethodServiceClient(tx.config)
-	tx.User = NewUserClient(tx.config)
-	tx.ValidMessage = NewValidMessageClient(tx.config)
+	tx.AllMethodsService = NewAllMethodsServiceClient(tx.Config)
+	tx.BlogPost = NewBlogPostClient(tx.Config)
+	tx.Category = NewCategoryClient(tx.Config)
+	tx.DependsOnSkipped = NewDependsOnSkippedClient(tx.Config)
+	tx.DuplicateNumberMessage = NewDuplicateNumberMessageClient(tx.Config)
+	tx.EnumWithConflictingValue = NewEnumWithConflictingValueClient(tx.Config)
+	tx.ExplicitSkippedMessage = NewExplicitSkippedMessageClient(tx.Config)
+	tx.Image = NewImageClient(tx.Config)
+	tx.ImplicitSkippedMessage = NewImplicitSkippedMessageClient(tx.Config)
+	tx.InvalidFieldMessage = NewInvalidFieldMessageClient(tx.Config)
+	tx.MessageWithEnum = NewMessageWithEnumClient(tx.Config)
+	tx.MessageWithFieldOne = NewMessageWithFieldOneClient(tx.Config)
+	tx.MessageWithID = NewMessageWithIDClient(tx.Config)
+	tx.MessageWithInts = NewMessageWithIntsClient(tx.Config)
+	tx.MessageWithOptionals = NewMessageWithOptionalsClient(tx.Config)
+	tx.MessageWithPackageName = NewMessageWithPackageNameClient(tx.Config)
+	tx.MessageWithStrings = NewMessageWithStringsClient(tx.Config)
+	tx.NoBackref = NewNoBackrefClient(tx.Config)
+	tx.OneMethodService = NewOneMethodServiceClient(tx.Config)
+	tx.Portal = NewPortalClient(tx.Config)
+	tx.SkipEdgeExample = NewSkipEdgeExampleClient(tx.Config)
+	tx.TwoMethodService = NewTwoMethodServiceClient(tx.Config)
+	tx.User = NewUserClient(tx.Config)
+	tx.ValidMessage = NewValidMessageClient(tx.Config)
 }
 
 // txDriver wraps the given dialect.Tx with a nop dialect.Driver implementation.
@@ -274,6 +274,11 @@ func (tx *txDriver) Exec(ctx context.Context, query string, args, v any) error {
 // Query calls tx.Query.
 func (tx *txDriver) Query(ctx context.Context, query string, args, v any) error {
 	return tx.tx.Query(ctx, query, args, v)
+}
+
+// UnwrapDriver implements internal.DriverUnwrapper for model Unwrap() support.
+func (tx *txDriver) UnwrapDriver() dialect.Driver {
+	return tx.drv
 }
 
 var _ dialect.Driver = (*txDriver)(nil)

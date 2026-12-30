@@ -7,4 +7,4 @@ import (
 )
 
 // OASTypes is the predicate function for oastypes builders.
-type OASTypes func(*sql.Selector)
+type OASTypes = func(*sql.Selector)

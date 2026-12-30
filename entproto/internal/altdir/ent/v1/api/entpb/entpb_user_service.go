@@ -53,8 +53,8 @@ func toProtoUserList(e []*ent.User) ([]*User, error) {
 
 // Create implements UserServiceServer.Create
 func (svc *UserService) Create(ctx context.Context, req *CreateUserRequest) (*User, error) {
-	user := req.GetUser()
-	m, err := svc.createBuilder(user)
+	input := req.GetUser()
+	m, err := svc.createBuilder(input)
 	if err != nil {
 		return nil, err
 	}
@@ -87,9 +87,10 @@ func (svc *UserService) Get(ctx context.Context, req *GetUserRequest) (*User, er
 	case GetUserRequest_VIEW_UNSPECIFIED, GetUserRequest_BASIC:
 		get, err = svc.client.User.Get(ctx, id)
 	case GetUserRequest_WITH_EDGE_IDS:
-		get, err = svc.client.User.Query().
-			Where(user.ID(id)).
-			Only(ctx)
+		getQuery := svc.client.User.Query().
+			Where(user.Field.ID.EQ(id))
+
+		get, err = getQuery.Only(ctx)
 	default:
 		return nil, status.Error(codes.InvalidArgument, "invalid argument: unknown view")
 	}
@@ -106,11 +107,11 @@ func (svc *UserService) Get(ctx context.Context, req *GetUserRequest) (*User, er
 
 // Update implements UserServiceServer.Update
 func (svc *UserService) Update(ctx context.Context, req *UpdateUserRequest) (*User, error) {
-	user := req.GetUser()
-	userID := int(user.GetId())
+	input := req.GetUser()
+	userID := int(input.GetId())
 	m := svc.client.User.UpdateOneID(userID)
-	userName := user.GetName()
-	m.SetName(userName)
+	userName := input.GetName()
+	m.With(user.Field.Name.Set(userName))
 
 	res, err := m.Save(ctx)
 	switch {
@@ -174,14 +175,14 @@ func (svc *UserService) List(ctx context.Context, req *ListUserRequest) (*ListUs
 		}
 		pageToken := int(token)
 		listQuery = listQuery.
-			Where(user.IDLTE(pageToken))
+			Where(user.Field.ID.LTE(pageToken))
 	}
 	switch req.GetView() {
 	case ListUserRequest_VIEW_UNSPECIFIED, ListUserRequest_BASIC:
 		entList, err = listQuery.All(ctx)
 	case ListUserRequest_WITH_EDGE_IDS:
-		entList, err = listQuery.
-			All(ctx)
+
+		entList, err = listQuery.All(ctx)
 	}
 	switch {
 	case err == nil:
@@ -213,9 +214,9 @@ func (svc *UserService) BatchCreate(ctx context.Context, req *BatchCreateUsersRe
 	}
 	bulk := make([]*ent.UserCreate, len(requests))
 	for i, req := range requests {
-		user := req.GetUser()
+		input := req.GetUser()
 		var err error
-		bulk[i], err = svc.createBuilder(user)
+		bulk[i], err = svc.createBuilder(input)
 		if err != nil {
 			return nil, err
 		}
@@ -240,9 +241,9 @@ func (svc *UserService) BatchCreate(ctx context.Context, req *BatchCreateUsersRe
 
 }
 
-func (svc *UserService) createBuilder(user *User) (*ent.UserCreate, error) {
+func (svc *UserService) createBuilder(input *User) (*ent.UserCreate, error) {
 	m := svc.client.User.Create()
-	userName := user.GetName()
-	m.SetName(userName)
+	userName := input.GetName()
+	m.With(user.Field.Name.Set(userName))
 	return m, nil
 }

@@ -3,101 +3,12 @@
 package ent
 
 import (
-	"fmt"
-	"strings"
-
-	"entgo.io/contrib/schemast/internal/mutatetest/ent/withfields"
-	"entgo.io/ent"
-	"entgo.io/ent/dialect/sql"
+	"entgo.io/contrib/schemast/internal/mutatetest/ent/internal"
 )
 
-// WithFields is the model entity for the WithFields schema.
-type WithFields struct {
-	config `json:"-"`
-	// ID of the ent.
-	ID int `json:"id,omitempty"`
-	// Existing holds the value of the "existing" field.
-	Existing     string `json:"existing,omitempty"`
-	selectValues sql.SelectValues
-}
-
-// scanValues returns the types for scanning values from sql.Rows.
-func (*WithFields) scanValues(columns []string) ([]any, error) {
-	values := make([]any, len(columns))
-	for i := range columns {
-		switch columns[i] {
-		case withfields.FieldID:
-			values[i] = new(sql.NullInt64)
-		case withfields.FieldExisting:
-			values[i] = new(sql.NullString)
-		default:
-			values[i] = new(sql.UnknownType)
-		}
-	}
-	return values, nil
-}
-
-// assignValues assigns the values that were returned from sql.Rows (after scanning)
-// to the WithFields fields.
-func (wf *WithFields) assignValues(columns []string, values []any) error {
-	if m, n := len(values), len(columns); m < n {
-		return fmt.Errorf("mismatch number of scan values: %d != %d", m, n)
-	}
-	for i := range columns {
-		switch columns[i] {
-		case withfields.FieldID:
-			value, ok := values[i].(*sql.NullInt64)
-			if !ok {
-				return fmt.Errorf("unexpected type %T for field id", value)
-			}
-			wf.ID = int(value.Int64)
-		case withfields.FieldExisting:
-			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field existing", values[i])
-			} else if value.Valid {
-				wf.Existing = value.String
-			}
-		default:
-			wf.selectValues.Set(columns[i], values[i])
-		}
-	}
-	return nil
-}
-
-// Value returns the ent.Value that was dynamically selected and assigned to the WithFields.
-// This includes values selected through modifiers, order, etc.
-func (wf *WithFields) Value(name string) (ent.Value, error) {
-	return wf.selectValues.Get(name)
-}
-
-// Update returns a builder for updating this WithFields.
-// Note that you need to call WithFields.Unwrap() before calling this method if this WithFields
-// was returned from a transaction, and the transaction was committed or rolled back.
-func (wf *WithFields) Update() *WithFieldsUpdateOne {
-	return NewWithFieldsClient(wf.config).UpdateOne(wf)
-}
-
-// Unwrap unwraps the WithFields entity that was returned from a transaction after it was closed,
-// so that all future queries will be executed through the driver which created the transaction.
-func (wf *WithFields) Unwrap() *WithFields {
-	_tx, ok := wf.config.driver.(*txDriver)
-	if !ok {
-		panic("ent: WithFields is not a transactional entity")
-	}
-	wf.config.driver = _tx.drv
-	return wf
-}
-
-// String implements the fmt.Stringer.
-func (wf *WithFields) String() string {
-	var builder strings.Builder
-	builder.WriteString("WithFields(")
-	builder.WriteString(fmt.Sprintf("id=%v, ", wf.ID))
-	builder.WriteString("existing=")
-	builder.WriteString(wf.Existing)
-	builder.WriteByte(')')
-	return builder.String()
-}
-
-// WithFieldsSlice is a parsable slice of WithFields.
-type WithFieldsSlice []*WithFields
+// Model type aliases from internal.
+// Guardrail: aliasing is one-way (root -> internal), and methods belong to the type definition site.
+// Do not attach root-only methods to alias models; add model methods on internal types instead.
+// Keep the internal package free of root query/client imports to avoid import cycles.
+type WithFields = internal.WithFields
+type WithFieldsSlice = internal.WithFieldsSlice

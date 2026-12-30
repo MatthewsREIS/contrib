@@ -3,8 +3,8 @@
 package image
 
 import (
-	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
+	"entgo.io/ent/runtime/entfield"
 )
 
 const (
@@ -55,31 +55,8 @@ func ValidColumn(column string) bool {
 }
 
 // OrderOption defines the ordering options for the Image queries.
-type OrderOption func(*sql.Selector)
+type OrderOption = entfield.Order
 
-// ByID orders the results by the id field.
-func ByID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldID, opts...).ToFunc()
-}
-
-// ByURLPath orders the results by the url_path field.
-func ByURLPath(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldURLPath, opts...).ToFunc()
-}
-
-// ByUserProfilePicCount orders the results by user_profile_pic count.
-func ByUserProfilePicCount(opts ...sql.OrderTermOption) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborsCount(s, newUserProfilePicStep(), opts...)
-	}
-}
-
-// ByUserProfilePic orders the results by user_profile_pic terms.
-func ByUserProfilePic(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
-	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newUserProfilePicStep(), append([]sql.OrderTerm{term}, terms...)...)
-	}
-}
 func newUserProfilePicStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),

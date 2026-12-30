@@ -5,6 +5,7 @@ import (
 	context "context"
 	entproto "entgo.io/contrib/entproto"
 	ent "entgo.io/contrib/entproto/internal/todo/ent"
+	pony "entgo.io/contrib/entproto/internal/todo/ent/pony"
 	sqlgraph "entgo.io/ent/dialect/sql/sqlgraph"
 	codes "google.golang.org/grpc/codes"
 	status "google.golang.org/grpc/status"
@@ -54,9 +55,9 @@ func (svc *PonyService) BatchCreate(ctx context.Context, req *BatchCreatePoniesR
 	}
 	bulk := make([]*ent.PonyCreate, len(requests))
 	for i, req := range requests {
-		pony := req.GetPony()
+		input := req.GetPony()
 		var err error
-		bulk[i], err = svc.createBuilder(pony)
+		bulk[i], err = svc.createBuilder(input)
 		if err != nil {
 			return nil, err
 		}
@@ -81,9 +82,9 @@ func (svc *PonyService) BatchCreate(ctx context.Context, req *BatchCreatePoniesR
 
 }
 
-func (svc *PonyService) createBuilder(pony *Pony) (*ent.PonyCreate, error) {
+func (svc *PonyService) createBuilder(input *Pony) (*ent.PonyCreate, error) {
 	m := svc.client.Pony.Create()
-	ponyName := pony.GetName()
-	m.SetName(ponyName)
+	ponyName := input.GetName()
+	m.With(pony.Field.Name.Set(ponyName))
 	return m, nil
 }

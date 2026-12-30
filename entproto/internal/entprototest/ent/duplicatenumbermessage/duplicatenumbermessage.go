@@ -3,7 +3,7 @@
 package duplicatenumbermessage
 
 import (
-	"entgo.io/ent/dialect/sql"
+	"entgo.io/ent/runtime/entfield"
 )
 
 const (
@@ -37,19 +37,4 @@ func ValidColumn(column string) bool {
 }
 
 // OrderOption defines the ordering options for the DuplicateNumberMessage queries.
-type OrderOption func(*sql.Selector)
-
-// ByID orders the results by the id field.
-func ByID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldID, opts...).ToFunc()
-}
-
-// ByHello orders the results by the hello field.
-func ByHello(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldHello, opts...).ToFunc()
-}
-
-// ByWorld orders the results by the world field.
-func ByWorld(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldWorld, opts...).ToFunc()
-}
+type OrderOption = entfield.Order

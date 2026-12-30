@@ -694,7 +694,7 @@ func (e *schemaGenerator) buildWhereInput(t *gen.Type, nodeGQLType, gqlType stri
 		if ant.Skip.Is(SkipWhereInput) {
 			continue
 		}
-		for i, op := range f.Ops() {
+		for i, op := range safeOps(f) {
 			fd := e.fieldDefinitionOp(nodeGQLType, f, ant, op)
 			if i == 0 {
 				fd.Description = f.Name + " field predicates"

@@ -5,7 +5,8 @@ package enumwithconflictingvalue
 import (
 	"fmt"
 
-	"entgo.io/ent/dialect/sql"
+	"entgo.io/contrib/entproto/internal/entprototest/ent/internal"
+	"entgo.io/ent/runtime/entfield"
 )
 
 const (
@@ -35,18 +36,14 @@ func ValidColumn(column string) bool {
 	return false
 }
 
-// Enum defines the type for the "enum" enum field.
-type Enum string
+// Enum is an alias for the enum type defined in the internal package.
+type Enum = internal.EnumWithConflictingValueEnum
 
 // Enum values.
 const (
 	EnumJpeg    Enum = "image/jpeg"
 	EnumJpegAlt Enum = "IMAGE_JPEG"
 )
-
-func (e Enum) String() string {
-	return string(e)
-}
 
 // EnumValidator is a validator for the "enum" field enum values. It is called by the builders before save.
 func EnumValidator(e Enum) error {
@@ -59,14 +56,4 @@ func EnumValidator(e Enum) error {
 }
 
 // OrderOption defines the ordering options for the EnumWithConflictingValue queries.
-type OrderOption func(*sql.Selector)
-
-// ByID orders the results by the id field.
-func ByID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldID, opts...).ToFunc()
-}
-
-// ByEnum orders the results by the enum field.
-func ByEnum(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldEnum, opts...).ToFunc()
-}
+type OrderOption = entfield.Order

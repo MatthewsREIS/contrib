@@ -5,7 +5,8 @@ package multiwordschema
 import (
 	"fmt"
 
-	"entgo.io/ent/dialect/sql"
+	"entgo.io/contrib/entproto/internal/todo/ent/internal"
+	"entgo.io/ent/runtime/entfield"
 )
 
 const (
@@ -35,8 +36,8 @@ func ValidColumn(column string) bool {
 	return false
 }
 
-// Unit defines the type for the "unit" enum field.
-type Unit string
+// Unit is an alias for the enum type defined in the internal package.
+type Unit = internal.MultiWordSchemaUnit
 
 // UnitM is the default value of the Unit enum.
 const DefaultUnit = UnitM
@@ -46,10 +47,6 @@ const (
 	UnitM  Unit = "m"
 	UnitFt Unit = "ft"
 )
-
-func (u Unit) String() string {
-	return string(u)
-}
 
 // UnitValidator is a validator for the "unit" field enum values. It is called by the builders before save.
 func UnitValidator(u Unit) error {
@@ -62,14 +59,4 @@ func UnitValidator(u Unit) error {
 }
 
 // OrderOption defines the ordering options for the MultiWordSchema queries.
-type OrderOption func(*sql.Selector)
-
-// ByID orders the results by the id field.
-func ByID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldID, opts...).ToFunc()
-}
-
-// ByUnit orders the results by the unit field.
-func ByUnit(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldUnit, opts...).ToFunc()
-}
+type OrderOption = entfield.Order

@@ -5,7 +5,8 @@ package messagewithenum
 import (
 	"fmt"
 
-	"entgo.io/ent/dialect/sql"
+	"entgo.io/contrib/entproto/internal/entprototest/ent/internal"
+	"entgo.io/ent/runtime/entfield"
 )
 
 const (
@@ -41,8 +42,8 @@ func ValidColumn(column string) bool {
 	return false
 }
 
-// EnumType defines the type for the "enum_type" enum field.
-type EnumType string
+// EnumType is an alias for the enum type defined in the internal package.
+type EnumType = internal.MessageWithEnumEnumType
 
 // EnumTypePending is the default value of the EnumType enum.
 const DefaultEnumType = EnumTypePending
@@ -55,10 +56,6 @@ const (
 	EnumTypeDeleted   EnumType = "deleted"
 )
 
-func (et EnumType) String() string {
-	return string(et)
-}
-
 // EnumTypeValidator is a validator for the "enum_type" field enum values. It is called by the builders before save.
 func EnumTypeValidator(et EnumType) error {
 	switch et {
@@ -69,18 +66,14 @@ func EnumTypeValidator(et EnumType) error {
 	}
 }
 
-// EnumWithoutDefault defines the type for the "enum_without_default" enum field.
-type EnumWithoutDefault string
+// EnumWithoutDefault is an alias for the enum type defined in the internal package.
+type EnumWithoutDefault = internal.MessageWithEnumEnumWithoutDefault
 
 // EnumWithoutDefault values.
 const (
 	EnumWithoutDefaultFirst  EnumWithoutDefault = "first"
 	EnumWithoutDefaultSecond EnumWithoutDefault = "second"
 )
-
-func (ewd EnumWithoutDefault) String() string {
-	return string(ewd)
-}
 
 // EnumWithoutDefaultValidator is a validator for the "enum_without_default" field enum values. It is called by the builders before save.
 func EnumWithoutDefaultValidator(ewd EnumWithoutDefault) error {
@@ -92,18 +85,14 @@ func EnumWithoutDefaultValidator(ewd EnumWithoutDefault) error {
 	}
 }
 
-// EnumWithSpecialCharacters defines the type for the "enum_with_special_characters" enum field.
-type EnumWithSpecialCharacters string
+// EnumWithSpecialCharacters is an alias for the enum type defined in the internal package.
+type EnumWithSpecialCharacters = internal.MessageWithEnumEnumWithSpecialCharacters
 
 // EnumWithSpecialCharacters values.
 const (
 	EnumWithSpecialCharactersJpeg EnumWithSpecialCharacters = "image/jpeg"
 	EnumWithSpecialCharactersPng  EnumWithSpecialCharacters = "image/png"
 )
-
-func (ewsc EnumWithSpecialCharacters) String() string {
-	return string(ewsc)
-}
 
 // EnumWithSpecialCharactersValidator is a validator for the "enum_with_special_characters" field enum values. It is called by the builders before save.
 func EnumWithSpecialCharactersValidator(ewsc EnumWithSpecialCharacters) error {
@@ -116,24 +105,4 @@ func EnumWithSpecialCharactersValidator(ewsc EnumWithSpecialCharacters) error {
 }
 
 // OrderOption defines the ordering options for the MessageWithEnum queries.
-type OrderOption func(*sql.Selector)
-
-// ByID orders the results by the id field.
-func ByID(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldID, opts...).ToFunc()
-}
-
-// ByEnumType orders the results by the enum_type field.
-func ByEnumType(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldEnumType, opts...).ToFunc()
-}
-
-// ByEnumWithoutDefault orders the results by the enum_without_default field.
-func ByEnumWithoutDefault(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldEnumWithoutDefault, opts...).ToFunc()
-}
-
-// ByEnumWithSpecialCharacters orders the results by the enum_with_special_characters field.
-func ByEnumWithSpecialCharacters(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldEnumWithSpecialCharacters, opts...).ToFunc()
-}
+type OrderOption = entfield.Order

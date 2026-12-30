@@ -1,0 +1,55 @@
+{
+	"user": {
+		"fields": {},
+		"edges": {
+			"Children": true,
+			"Followers": true,
+			"Following": true,
+			"Friends": true,
+			"Parent": true
+		},
+		"importPath": "entgo.io/contrib/entoas/internal/cycle/user",
+		"setters": {
+			"Children": {
+				"kind": "edge",
+				"nillable": false,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": "Child"
+			},
+			"Followers": {
+				"kind": "edge",
+				"nillable": false,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": "Follower"
+			},
+			"Following": {
+				"kind": "edge",
+				"nillable": false,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": "Following"
+			},
+			"Friends": {
+				"kind": "edge",
+				"nillable": false,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": false,
+				"methodBase": "Friend"
+			},
+			"Parent": {
+				"kind": "edge",
+				"nillable": true,
+				"canAdd": false,
+				"canAppend": false,
+				"unique": true,
+				"methodBase": ""
+			}
+		}
+	}
+}

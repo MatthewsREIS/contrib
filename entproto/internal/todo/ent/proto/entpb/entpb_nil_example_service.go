@@ -62,8 +62,8 @@ func toProtoNilExampleList(e []*ent.NilExample) ([]*NilExample, error) {
 
 // Create implements NilExampleServiceServer.Create
 func (svc *NilExampleService) Create(ctx context.Context, req *CreateNilExampleRequest) (*NilExample, error) {
-	nilexample := req.GetNilExample()
-	m, err := svc.createBuilder(nilexample)
+	input := req.GetNilExample()
+	m, err := svc.createBuilder(input)
 	if err != nil {
 		return nil, err
 	}
@@ -96,9 +96,10 @@ func (svc *NilExampleService) Get(ctx context.Context, req *GetNilExampleRequest
 	case GetNilExampleRequest_VIEW_UNSPECIFIED, GetNilExampleRequest_BASIC:
 		get, err = svc.client.NilExample.Get(ctx, id)
 	case GetNilExampleRequest_WITH_EDGE_IDS:
-		get, err = svc.client.NilExample.Query().
-			Where(nilexample.ID(id)).
-			Only(ctx)
+		getQuery := svc.client.NilExample.Query().
+			Where(nilexample.Field.ID.EQ(id))
+
+		get, err = getQuery.Only(ctx)
 	default:
 		return nil, status.Error(codes.InvalidArgument, "invalid argument: unknown view")
 	}
@@ -115,16 +116,16 @@ func (svc *NilExampleService) Get(ctx context.Context, req *GetNilExampleRequest
 
 // Update implements NilExampleServiceServer.Update
 func (svc *NilExampleService) Update(ctx context.Context, req *UpdateNilExampleRequest) (*NilExample, error) {
-	nilexample := req.GetNilExample()
-	nilexampleID := int(nilexample.GetId())
+	input := req.GetNilExample()
+	nilexampleID := int(input.GetId())
 	m := svc.client.NilExample.UpdateOneID(nilexampleID)
-	if nilexample.GetStrNil() != nil {
-		nilexampleStrNil := nilexample.GetStrNil().GetValue()
-		m.SetStrNil(nilexampleStrNil)
+	if input.GetStrNil() != nil {
+		nilexampleStrNil := input.GetStrNil().GetValue()
+		m.With(nilexample.Field.StrNil.Set(nilexampleStrNil))
 	}
-	if nilexample.GetTimeNil() != nil {
-		nilexampleTimeNil := runtime.ExtractTime(nilexample.GetTimeNil())
-		m.SetTimeNil(nilexampleTimeNil)
+	if input.GetTimeNil() != nil {
+		nilexampleTimeNil := runtime.ExtractTime(input.GetTimeNil())
+		m.With(nilexample.Field.TimeNil.Set(nilexampleTimeNil))
 	}
 
 	res, err := m.Save(ctx)
@@ -189,14 +190,14 @@ func (svc *NilExampleService) List(ctx context.Context, req *ListNilExampleReque
 		}
 		pageToken := int(token)
 		listQuery = listQuery.
-			Where(nilexample.IDLTE(pageToken))
+			Where(nilexample.Field.ID.LTE(pageToken))
 	}
 	switch req.GetView() {
 	case ListNilExampleRequest_VIEW_UNSPECIFIED, ListNilExampleRequest_BASIC:
 		entList, err = listQuery.All(ctx)
 	case ListNilExampleRequest_WITH_EDGE_IDS:
-		entList, err = listQuery.
-			All(ctx)
+
+		entList, err = listQuery.All(ctx)
 	}
 	switch {
 	case err == nil:
@@ -228,9 +229,9 @@ func (svc *NilExampleService) BatchCreate(ctx context.Context, req *BatchCreateN
 	}
 	bulk := make([]*ent.NilExampleCreate, len(requests))
 	for i, req := range requests {
-		nilexample := req.GetNilExample()
+		input := req.GetNilExample()
 		var err error
-		bulk[i], err = svc.createBuilder(nilexample)
+		bulk[i], err = svc.createBuilder(input)
 		if err != nil {
 			return nil, err
 		}
@@ -255,15 +256,15 @@ func (svc *NilExampleService) BatchCreate(ctx context.Context, req *BatchCreateN
 
 }
 
-func (svc *NilExampleService) createBuilder(nilexample *NilExample) (*ent.NilExampleCreate, error) {
+func (svc *NilExampleService) createBuilder(input *NilExample) (*ent.NilExampleCreate, error) {
 	m := svc.client.NilExample.Create()
-	if nilexample.GetStrNil() != nil {
-		nilexampleStrNil := nilexample.GetStrNil().GetValue()
-		m.SetStrNil(nilexampleStrNil)
+	if input.GetStrNil() != nil {
+		nilexampleStrNil := input.GetStrNil().GetValue()
+		m.With(nilexample.Field.StrNil.Set(nilexampleStrNil))
 	}
-	if nilexample.GetTimeNil() != nil {
-		nilexampleTimeNil := runtime.ExtractTime(nilexample.GetTimeNil())
-		m.SetTimeNil(nilexampleTimeNil)
+	if input.GetTimeNil() != nil {
+		nilexampleTimeNil := runtime.ExtractTime(input.GetTimeNil())
+		m.With(nilexample.Field.TimeNil.Set(nilexampleTimeNil))
 	}
 	return m, nil
 }

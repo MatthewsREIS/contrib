@@ -37,20 +37,19 @@
             pageToken := string(bytes)
         {{- end }}
         listQuery = listQuery.
-            Where({{ qualify (print (unquote .G.EntPackage.String) "/" .G.EntType.Package) "IDLTE" }}(pageToken))
+            Where({{ qualify (print (unquote .G.EntPackage.String) "/" .G.EntType.Package) "Field" }}.ID.LTE(pageToken))
     }
     switch req.GetView() {
     case {{ $inputName }}_VIEW_UNSPECIFIED, {{ $inputName }}_BASIC:
         entList, err = listQuery.All(ctx)
     case {{ $inputName }}_WITH_EDGE_IDS:
-        entList, err = listQuery.
-            {{ range .G.FieldMap.Edges }}
+        {{ range .G.FieldMap.Edges }}
                 {{- $et := .EntEdge.Type -}}
-                With{{ .EntEdge.StructField }}(func(query *ent.{{ $et.Name }}Query) {
+                ent.With{{ $.G.EntType.Name }}{{ .EntEdge.StructField }}(listQuery, func(query *ent.{{ $et.Name }}Query) {
                     query.Select({{  qualify (print (unquote $.G.EntPackage.String) "/" $et.Package ) $et.ID.Constant  }})
-                }).
+                })
             {{ end }}
-            All(ctx)
+            entList, err = listQuery.All(ctx)
     }
     switch {
     case err == nil:

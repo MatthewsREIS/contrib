@@ -5,75 +5,24 @@ package nobackref
 import (
 	"entgo.io/contrib/entproto/internal/entprototest/ent/predicate"
 	"entgo.io/ent/dialect/sql"
-	"entgo.io/ent/dialect/sql/sqlgraph"
+	"entgo.io/ent/runtime/entfield"
+	"github.com/google/uuid"
 )
 
-// ID filters vertices based on their ID field.
-func ID(id int) predicate.NoBackref {
-	return predicate.NoBackref(sql.FieldEQ(FieldID, id))
+// Field holds typed predicate/order handles for every comparable field of the NoBackref type.
+var Field = struct {
+	// ID is the handle for the id field.
+	ID entfield.Number[int]
+}{
+	ID: entfield.NewNumber[int](FieldID, "id"),
 }
 
-// IDEQ applies the EQ predicate on the ID field.
-func IDEQ(id int) predicate.NoBackref {
-	return predicate.NoBackref(sql.FieldEQ(FieldID, id))
-}
-
-// IDNEQ applies the NEQ predicate on the ID field.
-func IDNEQ(id int) predicate.NoBackref {
-	return predicate.NoBackref(sql.FieldNEQ(FieldID, id))
-}
-
-// IDIn applies the In predicate on the ID field.
-func IDIn(ids ...int) predicate.NoBackref {
-	return predicate.NoBackref(sql.FieldIn(FieldID, ids...))
-}
-
-// IDNotIn applies the NotIn predicate on the ID field.
-func IDNotIn(ids ...int) predicate.NoBackref {
-	return predicate.NoBackref(sql.FieldNotIn(FieldID, ids...))
-}
-
-// IDGT applies the GT predicate on the ID field.
-func IDGT(id int) predicate.NoBackref {
-	return predicate.NoBackref(sql.FieldGT(FieldID, id))
-}
-
-// IDGTE applies the GTE predicate on the ID field.
-func IDGTE(id int) predicate.NoBackref {
-	return predicate.NoBackref(sql.FieldGTE(FieldID, id))
-}
-
-// IDLT applies the LT predicate on the ID field.
-func IDLT(id int) predicate.NoBackref {
-	return predicate.NoBackref(sql.FieldLT(FieldID, id))
-}
-
-// IDLTE applies the LTE predicate on the ID field.
-func IDLTE(id int) predicate.NoBackref {
-	return predicate.NoBackref(sql.FieldLTE(FieldID, id))
-}
-
-// HasImages applies the HasEdge predicate on the "images" edge.
-func HasImages() predicate.NoBackref {
-	return predicate.NoBackref(func(s *sql.Selector) {
-		step := sqlgraph.NewStep(
-			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2M, false, ImagesTable, ImagesColumn),
-		)
-		sqlgraph.HasNeighbors(s, step)
-	})
-}
-
-// HasImagesWith applies the HasEdge predicate on the "images" edge with a given conditions (other predicates).
-func HasImagesWith(preds ...predicate.Image) predicate.NoBackref {
-	return predicate.NoBackref(func(s *sql.Selector) {
-		step := newImagesStep()
-		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
-			for _, p := range preds {
-				p(s)
-			}
-		})
-	})
+// Edge holds typed edge handles for every edge of the NoBackref type.
+var Edge = struct {
+	// Images is the handle for the "images" edge.
+	Images entfield.Edge[predicate.Image, uuid.UUID]
+}{
+	Images: entfield.NewEdge[predicate.Image, uuid.UUID]("images", newImagesStep),
 }
 
 // And groups predicates with the AND operator between them.

@@ -200,7 +200,7 @@ enum CategoryOrderField {
 """
 CategoryStatus is enum for the field status
 """
-enum CategoryStatus @goModel(model: "entgo.io/contrib/entgql/internal/todo/ent/category.Status") {
+enum CategoryStatus @goModel(model: "entgo.io/contrib/entgql/fixtures/todo/ent/category.Status") {
   ENABLED
   DISABLED
 }
@@ -642,7 +642,7 @@ input OneToManyWhereInput {
   hasChildren: Boolean
   hasChildrenWith: [OneToManyWhereInput!]
 }
-type Organization implements Node @goModel(model: "entgo.io/contrib/entgql/internal/todo/ent.Workspace") {
+type Organization implements Node @goModel(model: "entgo.io/contrib/entgql/fixtures/todo/ent.Workspace") {
   id: ID!
   name: String!
 }
@@ -1028,7 +1028,7 @@ enum TodoOrderField {
 """
 TodoStatus is enum for the field status
 """
-enum TodoStatus @goModel(model: "entgo.io/contrib/entgql/internal/todo/ent/todo.Status") {
+enum TodoStatus @goModel(model: "entgo.io/contrib/entgql/fixtures/todo/ent/todo.Status") {
   IN_PROGRESS
   COMPLETED
   PENDING

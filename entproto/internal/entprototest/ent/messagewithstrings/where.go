@@ -5,52 +5,23 @@ package messagewithstrings
 import (
 	"entgo.io/contrib/entproto/internal/entprototest/ent/predicate"
 	"entgo.io/ent/dialect/sql"
+	"entgo.io/ent/runtime/entfield"
 )
 
-// ID filters vertices based on their ID field.
-func ID(id int) predicate.MessageWithStrings {
-	return predicate.MessageWithStrings(sql.FieldEQ(FieldID, id))
+// Field holds typed predicate/order handles for every comparable field of the MessageWithStrings type.
+var Field = struct {
+	// ID is the handle for the id field.
+	ID entfield.Number[int]
+	// Strings is the handle for the "strings" field.
+	Strings entfield.JSON[[]string]
+}{
+	ID:      entfield.NewNumber[int](FieldID, "id"),
+	Strings: entfield.NewJSON[[]string]("strings"),
 }
 
-// IDEQ applies the EQ predicate on the ID field.
-func IDEQ(id int) predicate.MessageWithStrings {
-	return predicate.MessageWithStrings(sql.FieldEQ(FieldID, id))
-}
-
-// IDNEQ applies the NEQ predicate on the ID field.
-func IDNEQ(id int) predicate.MessageWithStrings {
-	return predicate.MessageWithStrings(sql.FieldNEQ(FieldID, id))
-}
-
-// IDIn applies the In predicate on the ID field.
-func IDIn(ids ...int) predicate.MessageWithStrings {
-	return predicate.MessageWithStrings(sql.FieldIn(FieldID, ids...))
-}
-
-// IDNotIn applies the NotIn predicate on the ID field.
-func IDNotIn(ids ...int) predicate.MessageWithStrings {
-	return predicate.MessageWithStrings(sql.FieldNotIn(FieldID, ids...))
-}
-
-// IDGT applies the GT predicate on the ID field.
-func IDGT(id int) predicate.MessageWithStrings {
-	return predicate.MessageWithStrings(sql.FieldGT(FieldID, id))
-}
-
-// IDGTE applies the GTE predicate on the ID field.
-func IDGTE(id int) predicate.MessageWithStrings {
-	return predicate.MessageWithStrings(sql.FieldGTE(FieldID, id))
-}
-
-// IDLT applies the LT predicate on the ID field.
-func IDLT(id int) predicate.MessageWithStrings {
-	return predicate.MessageWithStrings(sql.FieldLT(FieldID, id))
-}
-
-// IDLTE applies the LTE predicate on the ID field.
-func IDLTE(id int) predicate.MessageWithStrings {
-	return predicate.MessageWithStrings(sql.FieldLTE(FieldID, id))
-}
+// Edge holds typed edge handles for every edge of the MessageWithStrings type.
+var Edge = struct {
+}{}
 
 // And groups predicates with the AND operator between them.
 func And(predicates ...predicate.MessageWithStrings) predicate.MessageWithStrings {

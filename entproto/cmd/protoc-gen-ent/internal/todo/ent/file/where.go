@@ -5,132 +5,23 @@ package file
 import (
 	"entgo.io/contrib/entproto/cmd/protoc-gen-ent/internal/todo/ent/predicate"
 	"entgo.io/ent/dialect/sql"
+	"entgo.io/ent/runtime/entfield"
 )
 
-// ID filters vertices based on their ID field.
-func ID(id string) predicate.File {
-	return predicate.File(sql.FieldEQ(FieldID, id))
+// Field holds typed predicate/order handles for every comparable field of the File type.
+var Field = struct {
+	// ID is the handle for the id field.
+	ID entfield.String[string]
+	// Contents is the handle for the "contents" field.
+	Contents entfield.String[string]
+}{
+	ID:       entfield.NewString[string](FieldID, "id"),
+	Contents: entfield.NewString[string](FieldContents, "contents"),
 }
 
-// IDEQ applies the EQ predicate on the ID field.
-func IDEQ(id string) predicate.File {
-	return predicate.File(sql.FieldEQ(FieldID, id))
-}
-
-// IDNEQ applies the NEQ predicate on the ID field.
-func IDNEQ(id string) predicate.File {
-	return predicate.File(sql.FieldNEQ(FieldID, id))
-}
-
-// IDIn applies the In predicate on the ID field.
-func IDIn(ids ...string) predicate.File {
-	return predicate.File(sql.FieldIn(FieldID, ids...))
-}
-
-// IDNotIn applies the NotIn predicate on the ID field.
-func IDNotIn(ids ...string) predicate.File {
-	return predicate.File(sql.FieldNotIn(FieldID, ids...))
-}
-
-// IDGT applies the GT predicate on the ID field.
-func IDGT(id string) predicate.File {
-	return predicate.File(sql.FieldGT(FieldID, id))
-}
-
-// IDGTE applies the GTE predicate on the ID field.
-func IDGTE(id string) predicate.File {
-	return predicate.File(sql.FieldGTE(FieldID, id))
-}
-
-// IDLT applies the LT predicate on the ID field.
-func IDLT(id string) predicate.File {
-	return predicate.File(sql.FieldLT(FieldID, id))
-}
-
-// IDLTE applies the LTE predicate on the ID field.
-func IDLTE(id string) predicate.File {
-	return predicate.File(sql.FieldLTE(FieldID, id))
-}
-
-// IDEqualFold applies the EqualFold predicate on the ID field.
-func IDEqualFold(id string) predicate.File {
-	return predicate.File(sql.FieldEqualFold(FieldID, id))
-}
-
-// IDContainsFold applies the ContainsFold predicate on the ID field.
-func IDContainsFold(id string) predicate.File {
-	return predicate.File(sql.FieldContainsFold(FieldID, id))
-}
-
-// Contents applies equality check predicate on the "contents" field. It's identical to ContentsEQ.
-func Contents(v string) predicate.File {
-	return predicate.File(sql.FieldEQ(FieldContents, v))
-}
-
-// ContentsEQ applies the EQ predicate on the "contents" field.
-func ContentsEQ(v string) predicate.File {
-	return predicate.File(sql.FieldEQ(FieldContents, v))
-}
-
-// ContentsNEQ applies the NEQ predicate on the "contents" field.
-func ContentsNEQ(v string) predicate.File {
-	return predicate.File(sql.FieldNEQ(FieldContents, v))
-}
-
-// ContentsIn applies the In predicate on the "contents" field.
-func ContentsIn(vs ...string) predicate.File {
-	return predicate.File(sql.FieldIn(FieldContents, vs...))
-}
-
-// ContentsNotIn applies the NotIn predicate on the "contents" field.
-func ContentsNotIn(vs ...string) predicate.File {
-	return predicate.File(sql.FieldNotIn(FieldContents, vs...))
-}
-
-// ContentsGT applies the GT predicate on the "contents" field.
-func ContentsGT(v string) predicate.File {
-	return predicate.File(sql.FieldGT(FieldContents, v))
-}
-
-// ContentsGTE applies the GTE predicate on the "contents" field.
-func ContentsGTE(v string) predicate.File {
-	return predicate.File(sql.FieldGTE(FieldContents, v))
-}
-
-// ContentsLT applies the LT predicate on the "contents" field.
-func ContentsLT(v string) predicate.File {
-	return predicate.File(sql.FieldLT(FieldContents, v))
-}
-
-// ContentsLTE applies the LTE predicate on the "contents" field.
-func ContentsLTE(v string) predicate.File {
-	return predicate.File(sql.FieldLTE(FieldContents, v))
-}
-
-// ContentsContains applies the Contains predicate on the "contents" field.
-func ContentsContains(v string) predicate.File {
-	return predicate.File(sql.FieldContains(FieldContents, v))
-}
-
-// ContentsHasPrefix applies the HasPrefix predicate on the "contents" field.
-func ContentsHasPrefix(v string) predicate.File {
-	return predicate.File(sql.FieldHasPrefix(FieldContents, v))
-}
-
-// ContentsHasSuffix applies the HasSuffix predicate on the "contents" field.
-func ContentsHasSuffix(v string) predicate.File {
-	return predicate.File(sql.FieldHasSuffix(FieldContents, v))
-}
-
-// ContentsEqualFold applies the EqualFold predicate on the "contents" field.
-func ContentsEqualFold(v string) predicate.File {
-	return predicate.File(sql.FieldEqualFold(FieldContents, v))
-}
-
-// ContentsContainsFold applies the ContainsFold predicate on the "contents" field.
-func ContentsContainsFold(v string) predicate.File {
-	return predicate.File(sql.FieldContainsFold(FieldContents, v))
-}
+// Edge holds typed edge handles for every edge of the File type.
+var Edge = struct {
+}{}
 
 // And groups predicates with the AND operator between them.
 func And(predicates ...predicate.File) predicate.File {

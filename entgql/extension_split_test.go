@@ -33,10 +33,10 @@ func loadTestGraph(t *testing.T, tmpDir string) *gen.Graph {
 	t.Helper()
 	s, err := gen.NewStorage("sql")
 	require.NoError(t, err)
-	graph, err := entc.LoadGraph("./internal/todo/ent/schema", &gen.Config{
+	graph, err := entc.LoadGraph("./fixtures/todo/ent/schema", &gen.Config{
 		Storage: s,
 		Target:  tmpDir,
-		Package: "entgo.io/contrib/entgql/internal/todo/ent",
+		Package: "entgo.io/contrib/entgql/fixtures/todo/ent",
 	})
 	require.NoError(t, err)
 	return graph
