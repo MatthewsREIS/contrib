@@ -389,7 +389,7 @@ func multiPredicate[T any](cursor *Cursor[T], opts *MultiCursorsOptions) (func(*
 				if opts.Directions[i] == OrderDirectionDesc {
 					beyond = sql.LT(s.C(column), values[i])
 				}
-				if nullsLast {
+				if nullsLast && opts.Fields[i] != opts.FieldID {
 					beyond = sql.Or(beyond, sql.IsNull(s.C(column)))
 				}
 				ands = append(ands, beyond)

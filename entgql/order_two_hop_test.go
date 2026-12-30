@@ -1,8 +1,13 @@
 package entgql
 
 import (
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
 	"testing"
 
+	"entgo.io/ent/entc"
 	"entgo.io/ent/entc/gen"
 	"entgo.io/ent/schema/field"
 	"github.com/stretchr/testify/require"
@@ -86,4 +91,35 @@ func TestOrderFieldsTwoHopRejects(t *testing.T) {
 			require.ErrorContains(t, err, "was not found on its reference")
 		})
 	}
+}
+
+// testdata/twohop/order_test.go holds the assertions; it runs against code generated from testdata/twohop/schema.
+func TestTwoHopOrderGeneratedCode(t *testing.T) {
+	root, err := filepath.Abs("..")
+	require.NoError(t, err)
+	module := t.TempDir()
+	copyFile := func(from, to string, edit func(string) string) {
+		content, err := os.ReadFile(from)
+		require.NoError(t, err)
+		require.NoError(t, os.WriteFile(filepath.Join(module, to), []byte(edit(string(content))), 0o600))
+	}
+	unchanged := func(content string) string { return content }
+	copyFile("testdata/twohop/order_test.go", "order_test.go", unchanged)
+	copyFile("../go.sum", "go.sum", unchanged)
+	copyFile("../go.mod", "go.mod", func(content string) string {
+		return strings.Replace(content, "module entgo.io/contrib\n", "module twohop\n", 1) +
+			"\nrequire entgo.io/contrib v0.0.0\n\nreplace entgo.io/contrib => " + root + "\n"
+	})
+
+	extension, err := NewExtension(WithSplitGoFiles(true), WithWhereInputs(true))
+	require.NoError(t, err)
+	require.NoError(t, entc.Generate("./testdata/twohop/schema", &gen.Config{
+		Target:  filepath.Join(module, "ent"),
+		Package: "twohop/ent",
+	}, entc.Extensions(extension)))
+
+	command := exec.Command("go", "test", "-mod=mod", "./...")
+	command.Dir = module
+	output, err := command.CombinedOutput()
+	require.NoError(t, err, "%s", output)
 }

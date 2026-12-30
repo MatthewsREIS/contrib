@@ -3,6 +3,7 @@ package entgql_test
 import (
 	"database/sql"
 	"fmt"
+	"strings"
 	"testing"
 
 	"entgo.io/contrib/entgql"
@@ -81,4 +82,32 @@ func TestMultiCursorsPredicateNullsLastVisitsEveryRow(t *testing.T) {
 			})
 		}
 	}
+}
+
+func TestMultiCursorsPredicateIDHasNoNullCheck(t *testing.T) {
+	where := func(t *testing.T, cursor *entgql.Cursor[int], fields ...string) string {
+		builder := entsql.Dialect(dialect.Postgres)
+		query := builder.Select("id").From(builder.Table("items")).Where(entsql.EQ("tenant", 1))
+		directions := make([]entgql.OrderDirection, len(fields))
+		for i := range directions {
+			directions[i] = entgql.OrderDirectionAsc
+		}
+		predicates, err := entgql.MultiCursorsPredicate(cursor, nil, &entgql.MultiCursorsOptions{
+			FieldID:     "id",
+			DirectionID: entgql.OrderDirectionAsc,
+			Fields:      fields,
+			Directions:  directions,
+		})
+		require.NoError(t, err)
+		for _, predicate := range predicates {
+			predicate(query)
+		}
+		text, _ := query.Query()
+		_, condition, _ := strings.Cut(text, " WHERE ")
+		return condition
+	}
+	require.Equal(t, `"tenant" = $1 AND "items"."id" > $2`,
+		where(t, &entgql.Cursor[int]{ID: 7, Value: []any{7}}, "id"))
+	require.Equal(t, `"tenant" = $1 AND ("items"."name" > $2 OR "items"."name" IS NULL OR ("items"."name" = $3 AND "items"."id" > $4))`,
+		where(t, &entgql.Cursor[int]{ID: 7, Value: []any{"a"}}, "name"))
 }
