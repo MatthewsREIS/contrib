@@ -48,6 +48,20 @@ jobs:
           go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.28.0
           go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.2.0
           go install ./entproto/cmd/protoc-gen-entgrpc ./entproto/cmd/protoc-gen-ent
+      # Make leftover files, ones no generator emits any more, show in the diff
+      # check below. ent empties its retired per-type files to a bare package
+      # clause instead of removing them, and never recreates one, so delete
+      # those (this takes any comment-and-package-only .go file). Other
+      # leftovers stay untouched by regeneration: the appended blank line stays
+      # in them and is overwritten in every file still emitted. Excluded:
+      # headered files that go generate does not write.
+      - name: Mark generated files
+        run: |
+          git grep -LvE '^(// .*|//|package [a-z0-9]+)?$' -- '*.go' | xargs rm -f
+          {
+            git grep -lE '^// Code generated .*DO NOT EDIT' -- '*.go' '*.proto' ':!entgql/mocks' ':!entgql/pagination.go'
+            git ls-files '*/handle_manifest.json' '*/openapi.json' '*/ent.graphql'
+          } | while IFS= read -r file; do echo >> "$file"; done
       - name: Run go generate
         run: go generate ./...
       - name: Run go mod tidy
@@ -55,7 +69,7 @@ jobs:
       - name: Check generated files
         run: |
           if [ -n "$(git status --porcelain)" ]; then
-            echo '::error::generated files are out of date; run "go generate ./..." and commit the result'
+            echo '::error::generated files are out of date; run "go generate ./..." and commit the result. A listed file that is deleted, or only gained a trailing blank line, is no longer generated: delete it'
             git status --porcelain
             git diff
             exit 1
